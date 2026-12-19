@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/figs/pymtl3-prbs-logo.svg"
+  <img src="https://raw.githubusercontent.com/pymtl/pymtl3-prbs/main/docs/figs/pymtl3-prbs-logo.svg"
        alt="PyMTL3-PRBS Logo" width="84%"/>
 </p>
 
@@ -13,7 +13,7 @@ stream RTL** models, SystemVerilog translation, and Verilator co-simulation
 out of the box.
 
 <p align="center">
-  <img src="docs/figs/prbs-system-overview.svg"
+  <img src="https://raw.githubusercontent.com/pymtl/pymtl3-prbs/main/docs/figs/prbs-system-overview.svg"
        alt="pymtl3-prbs End-to-End Architecture" width="96%"/>
 </p>
 
@@ -44,6 +44,14 @@ out of the box.
 ## Installation
 
 ```bash
+pip install pymtl3-prbs
+```
+
+For local development and running the test suite:
+
+```bash
+git clone https://github.com/pymtl/pymtl3-prbs.git
+cd pymtl3-prbs
 pip install -e ".[dev]"
 ```
 
@@ -132,7 +140,7 @@ generator LFSR. Setting `reg_out=True` inserts an optional pipeline
 register (`out_r`) on the output boundary for high-frequency timing closure.
 
 <p align="center">
-  <img src="docs/figs/pattern-generator-uarch.svg"
+  <img src="https://raw.githubusercontent.com/pymtl/pymtl3-prbs/main/docs/figs/pattern-generator-uarch.svg"
        alt="PatternGenerator Microarchitecture" width="68%"/>
 </p>
 
@@ -167,7 +175,7 @@ seedless, self-synchronizing BER checking across arbitrary `(M, W)`:
   consecutive errored words (or `force_relock` / `~en`).
 
 <p align="center">
-  <img src="docs/figs/pattern-verifier-uarch.svg"
+  <img src="https://raw.githubusercontent.com/pymtl/pymtl3-prbs/main/docs/figs/pattern-verifier-uarch.svg"
        alt="PatternVerifier Microarchitecture" width="96%"/>
 </p>
 
@@ -211,8 +219,8 @@ at elaboration time to synthesize minimal active-tap XOR equations for any
 
 For convenience, the standard ITU-T O.150 / IEEE 802.3 presets are built in:
 
-| Preset   | Polynomial          | Degree (`M`) | Period ($2^M - 1$) | Default `invert` |
-| -------- | ------------------- | ------------ | ------------------ | ---------------- |
+| Preset   | Polynomial          | Degree (`M`) | Period (2<sup>M</sup> − 1) | Default `invert` |
+| -------- | ------------------- | ------------ | -------------------------- | ---------------- |
 | `PRBS7`  | `x^7 + x^6 + 1`     | 7            | 127                | `False`          |
 | `PRBS9`  | `x^9 + x^5 + 1`     | 9            | 511                | `False`          |
 | `PRBS11` | `x^11 + x^9 + 1`    | 11           | 2,047              | `False`          |
@@ -238,4 +246,4 @@ pytest -v --test-verilog=zeros
 ## License
 
 `pymtl3-prbs` is offered under the **BSD 3-Clause License**. See
-[LICENSE](LICENSE) for details.
+[LICENSE](https://github.com/pymtl/pymtl3-prbs/blob/main/LICENSE) for details.

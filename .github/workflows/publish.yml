@@ -1,0 +1,124 @@
+name: Build, Test, and Publish to PyPI
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish built distributions to PyPI"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build, check, and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Verify version tag matches package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          python -c '
+          import os
+          from pymtl3_prbs._version import __version__
+          tag = os.environ["GITHUB_REF_NAME"]
+          expected = f"v{__version__}"
+          assert tag == expected, f"Tag {tag!r} != package version {expected!r}"
+          print(f"Verified tag {tag} matches __version__={__version__}")
+          '
+
+      - name: Install build and check tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build twine
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Validate distributions with twine
+        run: twine check --strict dist/*
+
+      - name: Verify built wheel in isolated venv
+        run: |
+          python -m venv /tmp/verify-venv
+          /tmp/verify-venv/bin/pip install --upgrade pip
+          /tmp/verify-venv/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/verify-venv/bin/pymtl3-prbs presets
+          /tmp/verify-venv/bin/pymtl3-prbs equations --poly "x^8 + x^6 + x^5 + x^4 + 1" --width 12
+          /tmp/verify-venv/bin/python -c '
+          import pymtl3_prbs
+          from pymtl3_prbs import (
+            PatternGenerator, PatternVerifier,
+            PatternGeneratorFL, PatternVerifierFL,
+            PatternGeneratorStreamRTL, PatternVerifierStreamRTL,
+          )
+          assert "/tmp/verify-venv" in pymtl3_prbs.__file__, pymtl3_prbs.__file__
+          pg_fl = PatternGeneratorFL.from_prbs(16, "PRBS31", seed=97)
+          pv_fl = PatternVerifierFL.from_prbs(16, "PRBS31", lock_cycles=12)
+          for _ in range(64):
+            pv_fl.check(pg_fl.next_word())
+          assert pv_fl.locked and pv_fl.error_count == 0 and pv_fl.ber == 0.0
+          pg_rtl = PatternGenerator(12, poly_str="x^8 + x^6 + x^5 + x^4 + 1")
+          pv_rtl = PatternVerifier(12, poly_str="x^8 + x^6 + x^5 + x^4 + 1")
+          pg_rtl.elaborate()
+          pv_rtl.elaborate()
+          print("Wheel smoke test passed:", pymtl3_prbs.__version__)
+          '
+
+      - name: Run full pytest suite
+        run: |
+          python -m pip install -e ".[dev]"
+          pytest -q
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build-and-test
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      github.event_name == 'release' ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pymtl3-prbs
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Publish distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
