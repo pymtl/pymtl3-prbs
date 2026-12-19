@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 820 192" width="820" height="192">
+  <defs>
+    <marker id="arr-blk" viewBox="0 0 10 10" refX="8.5" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#111111"/>
+    </marker>
+    <marker id="arr-blu" viewBox="0 0 10 10" refX="8.5" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#2563ab"/>
+    </marker>
+    <style>
+      .bg       { fill: #ffffff; }
+      .word-py  { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 84px; font-weight: 800; fill: #111111; letter-spacing: -2px; }
+      .die-num  { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 40px; font-weight: 800; fill: #ffffff; }
+      .ff-ltr   { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 34px; font-weight: 800; fill: #1b3b10; }
+      .tagline  { font-family: Georgia, "Times New Roman", serif; font-size: 13.5px; fill: #444444; }
+      .poly-lbl { font-family: Georgia, "Times New Roman", serif; font-size: 11px; font-style: italic; fill: #2563ab; }
+      .csl-red  { fill: #b31b1b; }
+      .ff-box   { fill: #c5dca0; stroke: #2d5a1b; stroke-width: 2.3; }
+      .clk-tri  { fill: #ffffff; stroke: #2d5a1b; stroke-width: 1.8; }
+      .xor-circ { fill: #ffffff; stroke: #2563ab; stroke-width: 2.1; }
+      .bus      { fill: none; stroke: #111111; stroke-width: 2.4; }
+      .fb-wire  { fill: none; stroke: #2563ab; stroke-width: 2.0; }
+    </style>
+  </defs>
+
+  <!-- Crisp white background for light & dark GitHub themes -->
+  <rect class="bg" x="0" y="0" width="820" height="192"/>
+
+  <!-- =================================================================== -->
+  <!-- LEFT: Cornell-CSL Style "PyMTL" + Carnelian Red IC Die ("3")        -->
+  <!-- =================================================================== -->
+  <text class="word-py" x="260" y="128" text-anchor="end">PyMT</text>
+
+  <!-- Geometric 'L' aligned to PyMT cap height (y=67..128) cradling die -->
+  <path fill="#111111"
+        d="M 267 67 L 282 67 L 282 114 L 323 114 L 323 128 L 267 128 Z"/>
+
+  <!-- Iconic Cornell-CSL Carnelian Red (#B31B1B) IC Die -->
+  <rect class="csl-red" x="288" y="54" width="56" height="54" rx="6"/>
+  <text class="die-num" x="316" y="95" text-anchor="middle">3</text>
+
+  <!-- Top IC pins (4) -->
+  <rect class="csl-red" x="290" y="38" width="9" height="12"/>
+  <rect class="csl-red" x="304" y="38" width="9" height="12"/>
+  <rect class="csl-red" x="318" y="38" width="9" height="12"/>
+  <rect class="csl-red" x="332" y="38" width="9" height="12"/>
+
+  <!-- Right IC pins (4) -->
+  <rect class="csl-red" x="348" y="56" width="12" height="9"/>
+  <rect class="csl-red" x="348" y="70" width="12" height="9"/>
+  <rect class="csl-red" x="348" y="84" width="12" height="9"/>
+  <rect class="csl-red" x="348" y="98" width="12" height="9"/>
+
+  <!-- Bottom-right IC pins alongside the foot of 'L' (2) -->
+  <rect class="csl-red" x="328" y="114" width="10" height="14"/>
+  <rect class="csl-red" x="342" y="114" width="10" height="14"/>
+
+  <!-- Subtle hyphen separator -->
+  <rect x="373" y="92" width="14" height="5" rx="1" fill="#888888"/>
+
+  <!-- =================================================================== -->
+  <!-- RIGHT: Batten-Style 4-Stage LFSR Shift Register Spelling "PRBS"     -->
+  <!-- Primitive feedback x^4 + x^3 + 1 tapping B (stage 3) and S (stage 4)-->
+  <!-- =================================================================== -->
+
+  <!-- Stage 1: P -->
+  <rect class="ff-box" x="424" y="62" width="60" height="66"/>
+  <polygon class="clk-tri" points="447,128 454,116 461,128"/>
+  <text class="ff-ltr" x="454" y="102" text-anchor="middle">P</text>
+
+  <!-- Shift P -> R -->
+  <line class="bus" x1="484" y1="95" x2="508" y2="95" marker-end="url(#arr-blk)"/>
+
+  <!-- Stage 2: R -->
+  <rect class="ff-box" x="510" y="62" width="60" height="66"/>
+  <polygon class="clk-tri" points="533,128 540,116 547,128"/>
+  <text class="ff-ltr" x="540" y="102" text-anchor="middle">R</text>
+
+  <!-- Shift R -> B -->
+  <line class="bus" x1="570" y1="95" x2="594" y2="95" marker-end="url(#arr-blk)"/>
+
+  <!-- Stage 3: B -->
+  <rect class="ff-box" x="596" y="62" width="60" height="66"/>
+  <polygon class="clk-tri" points="619,128 626,116 633,128"/>
+  <text class="ff-ltr" x="626" y="102" text-anchor="middle">B</text>
+
+  <!-- Shift B -> S (with clean tap dot for x^3) -->
+  <line class="bus" x1="656" y1="95" x2="680" y2="95" marker-end="url(#arr-blk)"/>
+  <circle cx="664" cy="95" r="3.5" fill="#2563ab"/>
+
+  <!-- Stage 4: S -->
+  <rect class="ff-box" x="682" y="62" width="60" height="66"/>
+  <polygon class="clk-tri" points="705,128 712,116 719,128"/>
+  <text class="ff-ltr" x="712" y="102" text-anchor="middle">S</text>
+
+  <!-- Serial PRBS Output Arrow from S (with tap dot for x^4) -->
+  <line class="bus" x1="742" y1="95" x2="788" y2="95" marker-end="url(#arr-blk)"/>
+  <circle cx="758" cy="95" r="3.5" fill="#2563ab"/>
+
+  <!-- LFSR Feedback Path (Batten Steel Blue): S & B -> XOR -> P -->
+  <line class="fb-wire" x1="664" y1="95" x2="664" y2="44" marker-end="url(#arr-blu)"/>
+  <path class="fb-wire" d="M 758 95 L 758 31 L 678 31" marker-end="url(#arr-blu)"/>
+
+  <!-- XOR Gate Circle -->
+  <circle class="xor-circ" cx="664" cy="31" r="11.5"/>
+  <line x1="656.5" y1="31" x2="671.5" y2="31" stroke="#2563ab" stroke-width="2"/>
+  <line x1="664" y1="23.5" x2="664" y2="38.5" stroke="#2563ab" stroke-width="2"/>
+
+  <!-- Feedback return into Stage 1 (P) -->
+  <path class="fb-wire" d="M 652.5 31 L 402 31 L 402 95 L 421 95" marker-end="url(#arr-blu)"/>
+  <text class="poly-lbl" x="528" y="23" text-anchor="middle">x&#x2074; + x&#x00B3; + 1</text>
+
+  <!-- =================================================================== -->
+  <!-- BOTTOM: Crisp Rule with Cornell Carnelian Accent + Batten Tagline   -->
+  <!-- =================================================================== -->
+  <line x1="40" y1="152" x2="788" y2="152" stroke="#d5d8dc" stroke-width="1.2"/>
+  <line x1="40" y1="152" x2="360" y2="152" stroke="#b31b1b" stroke-width="2.6"/>
+  <line x1="402" y1="152" x2="788" y2="152" stroke="#2d5a1b" stroke-width="1.8"/>
+
+  <text class="tagline" x="414" y="176" text-anchor="middle">
+    Parameterizable PRBS Generator &amp; Self-Synchronizing Verifier IP  ·  ITU-T O.150 / IEEE 802.3
+  </text>
+</svg>

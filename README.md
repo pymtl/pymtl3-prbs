@@ -1,13 +1,7 @@
-<pre>
-=========================================================
-    ____        __  _____________   ____  ____  ____ _____
-   / __ \__  __/  |/  /_  __/ / /  / __ \/ __ \/ __ ) ___/
-  / /_/ / / / / /|_/ / / / / / /  / /_/ / /_/ / __  \__ \
- / ____/ /_/ / /  / / / / / /___ / ____/ _, _/ /_/ /__/ /
-/_/    \__, /_/  /_/ /_/ /_____//_/   /_/ |_/_____/____/
-      /____/
-=========================================================
-</pre>
+<p align="center">
+  <img src="docs/figs/pymtl3-prbs-logo.svg"
+       alt="PyMTL3-PRBS Logo" width="84%"/>
+</p>
 
 **`pymtl3-prbs`** is a parameterizable, synthesizable PyMTL3 IP library for
 pseudorandom binary sequence (**PRBS**) generation, self-synchronizing
