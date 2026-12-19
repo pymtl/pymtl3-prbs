@@ -1,126 +1,137 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 820 192" width="820" height="192">
+     viewBox="0 0 808 148" width="808" height="148">
+  <title>PyMTL3-PRBS Logo</title>
+  <desc>Cornell-CSL and Batten-style logo combining PyMTL3 IC die mark with a 4-stage LFSR shift register spelling PRBS.</desc>
   <defs>
-    <marker id="arr-blk" viewBox="0 0 10 10" refX="8.5" refY="5"
-            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.3 L 9.5 5 L 0 8.7 z" fill="#111111"/>
+    <!-- Sleek Inkscape feathered dart arrowheads with markerUnits="userSpaceOnUse" -->
+    <marker id="arr-blk" viewBox="0 0 10 10" refX="8.2" refY="5"
+            markerWidth="9.5" markerHeight="7.5" orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M 0 1.4 L 9.4 5 L 0 8.6 L 2.2 5 Z" fill="#000000"/>
     </marker>
-    <marker id="arr-blu" viewBox="0 0 10 10" refX="8.5" refY="5"
-            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#2563ab"/>
+    <marker id="arr-blu" viewBox="0 0 10 10" refX="8.2" refY="5"
+            markerWidth="9.0" markerHeight="7.2" orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M 0 1.4 L 9.4 5 L 0 8.6 L 2.2 5 Z" fill="#4588d6"/>
     </marker>
-    <style>
-      .bg       { fill: #ffffff; }
-      .word-py  { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 84px; font-weight: 800; fill: #111111; letter-spacing: -2px; }
-      .die-num  { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 40px; font-weight: 800; fill: #ffffff; }
-      .ff-ltr   { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 34px; font-weight: 800; fill: #1b3b10; }
-      .tagline  { font-family: Georgia, "Times New Roman", serif; font-size: 13.5px; fill: #444444; }
-      .poly-lbl { font-family: Georgia, "Times New Roman", serif; font-size: 11px; font-style: italic; fill: #2563ab; }
-      .csl-red  { fill: #b31b1b; }
-      .ff-box   { fill: #c5dca0; stroke: #2d5a1b; stroke-width: 2.3; }
-      .clk-tri  { fill: #ffffff; stroke: #2d5a1b; stroke-width: 1.8; }
-      .xor-circ { fill: #ffffff; stroke: #2563ab; stroke-width: 2.1; }
-      .bus      { fill: none; stroke: #111111; stroke-width: 2.4; }
-      .fb-wire  { fill: none; stroke: #2563ab; stroke-width: 2.0; }
-    </style>
   </defs>
 
-  <!-- Crisp white background for light & dark GitHub themes -->
-  <rect class="bg" x="0" y="0" width="820" height="192"/>
+  <!-- Pure white canvas -->
+  <rect x="0" y="0" width="808" height="148" fill="#ffffff"/>
 
   <!-- =================================================================== -->
   <!-- LEFT: Cornell-CSL Style "PyMTL" + Carnelian Red IC Die ("3")        -->
   <!-- =================================================================== -->
-  <text class="word-py" x="260" y="128" text-anchor="end">PyMT</text>
+  <text x="254" y="124" text-anchor="end"
+        font-family="Helvetica, Arial, sans-serif" font-size="84"
+        font-weight="700" letter-spacing="-2" fill="#000000">PyMT</text>
 
-  <!-- Geometric 'L' aligned to PyMT cap height (y=67..128) cradling die -->
-  <path fill="#111111"
-        d="M 267 67 L 282 67 L 282 114 L 323 114 L 323 128 L 267 128 Z"/>
+  <!-- Geometric 'L' aligned to PyMT cap height cradling the IC die -->
+  <path fill="#000000"
+        d="M 261 63 L 276 63 L 276 110 L 317 110 L 317 124 L 261 124 Z"/>
 
-  <!-- Iconic Cornell-CSL Carnelian Red (#B31B1B) IC Die -->
-  <rect class="csl-red" x="288" y="54" width="56" height="54" rx="6"/>
-  <text class="die-num" x="316" y="95" text-anchor="middle">3</text>
+  <!-- Cornell-CSL Carnelian Red (#b31b1b) IC Die -->
+  <rect x="282" y="50" width="56" height="54" rx="6" fill="#b31b1b"/>
+  <text x="310" y="91" text-anchor="middle"
+        font-family="Helvetica, Arial, sans-serif" font-size="40"
+        font-weight="700" fill="#ffffff">3</text>
 
   <!-- Top IC pins (4) -->
-  <rect class="csl-red" x="290" y="38" width="9" height="12"/>
-  <rect class="csl-red" x="304" y="38" width="9" height="12"/>
-  <rect class="csl-red" x="318" y="38" width="9" height="12"/>
-  <rect class="csl-red" x="332" y="38" width="9" height="12"/>
+  <rect x="284" y="34" width="9" height="12" fill="#b31b1b"/>
+  <rect x="298" y="34" width="9" height="12" fill="#b31b1b"/>
+  <rect x="312" y="34" width="9" height="12" fill="#b31b1b"/>
+  <rect x="326" y="34" width="9" height="12" fill="#b31b1b"/>
 
   <!-- Right IC pins (4) -->
-  <rect class="csl-red" x="348" y="56" width="12" height="9"/>
-  <rect class="csl-red" x="348" y="70" width="12" height="9"/>
-  <rect class="csl-red" x="348" y="84" width="12" height="9"/>
-  <rect class="csl-red" x="348" y="98" width="12" height="9"/>
+  <rect x="342" y="52" width="12" height="9" fill="#b31b1b"/>
+  <rect x="342" y="66" width="12" height="9" fill="#b31b1b"/>
+  <rect x="342" y="80" width="12" height="9" fill="#b31b1b"/>
+  <rect x="342" y="94" width="12" height="9" fill="#b31b1b"/>
 
   <!-- Bottom-right IC pins alongside the foot of 'L' (2) -->
-  <rect class="csl-red" x="328" y="114" width="10" height="14"/>
-  <rect class="csl-red" x="342" y="114" width="10" height="14"/>
+  <rect x="322" y="110" width="10" height="14" fill="#b31b1b"/>
+  <rect x="336" y="110" width="10" height="14" fill="#b31b1b"/>
 
   <!-- Subtle hyphen separator -->
-  <rect x="373" y="92" width="14" height="5" rx="1" fill="#888888"/>
+  <rect x="367" y="88" width="14" height="5" rx="1" fill="#8c8c8c"/>
 
   <!-- =================================================================== -->
   <!-- RIGHT: Batten-Style 4-Stage LFSR Shift Register Spelling "PRBS"     -->
-  <!-- Primitive feedback x^4 + x^3 + 1 tapping B (stage 3) and S (stage 4)-->
+  <!-- Authentic cbatten.gpl Green B (#ccf59f) + Green D (#2b5400) FFs     -->
+  <!-- Primitive Fibonacci feedback x^4 + x^3 + 1 in ctrl_blue (#4588d6)   -->
   <!-- =================================================================== -->
 
   <!-- Stage 1: P -->
-  <rect class="ff-box" x="424" y="62" width="60" height="66"/>
-  <polygon class="clk-tri" points="447,128 454,116 461,128"/>
-  <text class="ff-ltr" x="454" y="102" text-anchor="middle">P</text>
+  <rect x="418" y="58" width="60" height="66"
+        fill="#ccf59f" stroke="#2b5400" stroke-width="2.1"/>
+  <path d="M 441 124 L 448 112 L 455 124"
+        fill="none" stroke="#2b5400" stroke-width="1.8" stroke-linejoin="miter"/>
+  <text x="448" y="98" text-anchor="middle"
+        font-family="Helvetica, Arial, sans-serif" font-size="34"
+        font-weight="700" fill="#000000">P</text>
 
   <!-- Shift P -> R -->
-  <line class="bus" x1="484" y1="95" x2="508" y2="95" marker-end="url(#arr-blk)"/>
+  <line x1="478" y1="91" x2="503" y2="91"
+        stroke="#000000" stroke-width="2.2" marker-end="url(#arr-blk)"/>
 
   <!-- Stage 2: R -->
-  <rect class="ff-box" x="510" y="62" width="60" height="66"/>
-  <polygon class="clk-tri" points="533,128 540,116 547,128"/>
-  <text class="ff-ltr" x="540" y="102" text-anchor="middle">R</text>
+  <rect x="504" y="58" width="60" height="66"
+        fill="#ccf59f" stroke="#2b5400" stroke-width="2.1"/>
+  <path d="M 527 124 L 534 112 L 541 124"
+        fill="none" stroke="#2b5400" stroke-width="1.8" stroke-linejoin="miter"/>
+  <text x="534" y="98" text-anchor="middle"
+        font-family="Helvetica, Arial, sans-serif" font-size="34"
+        font-weight="700" fill="#000000">R</text>
 
   <!-- Shift R -> B -->
-  <line class="bus" x1="570" y1="95" x2="594" y2="95" marker-end="url(#arr-blk)"/>
+  <line x1="564" y1="91" x2="589" y2="91"
+        stroke="#000000" stroke-width="2.2" marker-end="url(#arr-blk)"/>
 
   <!-- Stage 3: B -->
-  <rect class="ff-box" x="596" y="62" width="60" height="66"/>
-  <polygon class="clk-tri" points="619,128 626,116 633,128"/>
-  <text class="ff-ltr" x="626" y="102" text-anchor="middle">B</text>
+  <rect x="590" y="58" width="60" height="66"
+        fill="#ccf59f" stroke="#2b5400" stroke-width="2.1"/>
+  <path d="M 613 124 L 620 112 L 627 124"
+        fill="none" stroke="#2b5400" stroke-width="1.8" stroke-linejoin="miter"/>
+  <text x="620" y="98" text-anchor="middle"
+        font-family="Helvetica, Arial, sans-serif" font-size="34"
+        font-weight="700" fill="#000000">B</text>
 
-  <!-- Shift B -> S (with clean tap dot for x^3) -->
-  <line class="bus" x1="656" y1="95" x2="680" y2="95" marker-end="url(#arr-blk)"/>
-  <circle cx="664" cy="95" r="3.5" fill="#2563ab"/>
+  <!-- Shift B -> S (with tap dot for x^3) -->
+  <line x1="650" y1="91" x2="675" y2="91"
+        stroke="#000000" stroke-width="2.2" marker-end="url(#arr-blk)"/>
+  <circle cx="658" cy="91" r="3.4" fill="#4588d6"/>
 
   <!-- Stage 4: S -->
-  <rect class="ff-box" x="682" y="62" width="60" height="66"/>
-  <polygon class="clk-tri" points="705,128 712,116 719,128"/>
-  <text class="ff-ltr" x="712" y="102" text-anchor="middle">S</text>
+  <rect x="676" y="58" width="60" height="66"
+        fill="#ccf59f" stroke="#2b5400" stroke-width="2.1"/>
+  <path d="M 699 124 L 706 112 L 713 124"
+        fill="none" stroke="#2b5400" stroke-width="1.8" stroke-linejoin="miter"/>
+  <text x="706" y="98" text-anchor="middle"
+        font-family="Helvetica, Arial, sans-serif" font-size="34"
+        font-weight="700" fill="#000000">S</text>
 
   <!-- Serial PRBS Output Arrow from S (with tap dot for x^4) -->
-  <line class="bus" x1="742" y1="95" x2="788" y2="95" marker-end="url(#arr-blk)"/>
-  <circle cx="758" cy="95" r="3.5" fill="#2563ab"/>
+  <line x1="736" y1="91" x2="784" y2="91"
+        stroke="#000000" stroke-width="2.2" marker-end="url(#arr-blk)"/>
+  <circle cx="752" cy="91" r="3.4" fill="#4588d6"/>
 
-  <!-- LFSR Feedback Path (Batten Steel Blue): S & B -> XOR -> P -->
-  <line class="fb-wire" x1="664" y1="95" x2="664" y2="44" marker-end="url(#arr-blu)"/>
-  <path class="fb-wire" d="M 758 95 L 758 31 L 678 31" marker-end="url(#arr-blu)"/>
+  <!-- LFSR Feedback Path (authentic ctrl_blue #4588d6): S & B -> XOR -> P -->
+  <line x1="658" y1="91" x2="658" y2="41"
+        stroke="#4588d6" stroke-width="1.9" marker-end="url(#arr-blu)"/>
+  <path d="M 752 91 L 752 28 L 671 28"
+        fill="none" stroke="#4588d6" stroke-width="1.9" marker-end="url(#arr-blu)"/>
 
   <!-- XOR Gate Circle -->
-  <circle class="xor-circ" cx="664" cy="31" r="11.5"/>
-  <line x1="656.5" y1="31" x2="671.5" y2="31" stroke="#2563ab" stroke-width="2"/>
-  <line x1="664" y1="23.5" x2="664" y2="38.5" stroke="#2563ab" stroke-width="2"/>
+  <circle cx="658" cy="28" r="11.5"
+          fill="#ffffff" stroke="#4588d6" stroke-width="2.0"/>
+  <line x1="650.5" y1="28" x2="665.5" y2="28" stroke="#4588d6" stroke-width="1.9"/>
+  <line x1="658" y1="20.5" x2="658" y2="35.5" stroke="#4588d6" stroke-width="1.9"/>
 
   <!-- Feedback return into Stage 1 (P) -->
-  <path class="fb-wire" d="M 652.5 31 L 402 31 L 402 95 L 421 95" marker-end="url(#arr-blu)"/>
-  <text class="poly-lbl" x="528" y="23" text-anchor="middle">x&#x2074; + x&#x00B3; + 1</text>
-
-  <!-- =================================================================== -->
-  <!-- BOTTOM: Crisp Rule with Cornell Carnelian Accent + Batten Tagline   -->
-  <!-- =================================================================== -->
-  <line x1="40" y1="152" x2="788" y2="152" stroke="#d5d8dc" stroke-width="1.2"/>
-  <line x1="40" y1="152" x2="360" y2="152" stroke="#b31b1b" stroke-width="2.6"/>
-  <line x1="402" y1="152" x2="788" y2="152" stroke="#2d5a1b" stroke-width="1.8"/>
-
-  <text class="tagline" x="414" y="176" text-anchor="middle">
-    Parameterizable PRBS Generator &amp; Self-Synchronizing Verifier IP  ·  ITU-T O.150 / IEEE 802.3
-  </text>
+  <path d="M 646.5 28 L 396 28 L 396 91 L 416 91"
+        fill="none" stroke="#4588d6" stroke-width="1.9" marker-end="url(#arr-blu)"/>
+  <text x="522" y="21" text-anchor="middle" xml:space="preserve"
+        font-family="'Times New Roman', Times, serif" font-size="12"
+        font-style="italic" fill="#4588d6">x<tspan font-size="8.5" dy="-3.5" font-style="normal">4</tspan><tspan dy="3.5" font-style="normal"> + </tspan>x<tspan font-size="8.5" dy="-3.5" font-style="normal">3</tspan><tspan dy="3.5" font-style="normal"> + 1</tspan></text>
 </svg>
