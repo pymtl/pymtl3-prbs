@@ -4,18 +4,60 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pymtl3-prbs"
-version = "0.2.0"
-description = "PyMTL3 pseudorandom binary sequence (PRBS) generator and verifier IP library"
+dynamic = ["version"]
+description = "PyMTL3 pseudorandom binary sequence (PRBS) generator, self-synchronizing verifier, and LFSR IP library"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.8"
+authors = [
+  { name = "Yanghui Ou", email = "yo96@cornell.edu" },
+  { name = "Batten Research Group", email = "brg-pymtl@csl.cornell.edu" },
+]
+keywords = [
+  "pymtl3",
+  "prbs",
+  "lfsr",
+  "rtl",
+  "systemverilog",
+  "hardware",
+  "serdes",
+  "bist",
+  "eda",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: BSD License",
+  "Operating System :: MacOS :: MacOS X",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+]
 dependencies = [
   "pymtl3",
 ]
 
 [project.optional-dependencies]
 dev = [
-  "pytest",
+  "pytest>=6.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/pymtl/pymtl3-prbs"
+Repository = "https://github.com/pymtl/pymtl3-prbs"
+Issues = "https://github.com/pymtl/pymtl3-prbs/issues"
+
+[project.scripts]
+pymtl3-prbs = "pymtl3_prbs.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = { attr = "pymtl3_prbs._version.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["pymtl3_prbs*"]
+exclude = ["*.test", "*.test.*", "test", "test.*"]

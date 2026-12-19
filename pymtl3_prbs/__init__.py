@@ -1,3 +1,14 @@
+"""
+==========================================================================
+__init__.py
+==========================================================================
+Public API exports for the pymtl3_prbs package.
+
+Author : Yanghui Ou
+  Date : Dec 19, 2026
+"""
+
+from ._version import __version__
 from .lfsr import LfsrComb, LfsrFL, LfsrGeneric
 from .prbs import (
   PatternGenerator,
@@ -21,6 +32,7 @@ from .utils import (
 )
 
 __all__ = [
+  '__version__',
   'PRBS_PRESETS',
   'PrbsSpec',
   'format_equations',

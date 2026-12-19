@@ -1,0 +1,6 @@
+include LICENSE
+include README.md
+include pytest.ini
+recursive-include docs/figs *.svg
+recursive-include pymtl3_prbs *.py
+global-exclude __pycache__ *.py[cod] *.v *_v.py *_v.cpp *.so *.dylib *.vcd
