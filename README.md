@@ -6,9 +6,11 @@
 **`pymtl3-prbs`** is a parameterizable, synthesizable PyMTL3 IP library for
 pseudorandom binary sequence (**PRBS**) generation, self-synchronizing
 verification, and bit-error-rate (**BER**) testing. Built for high-speed
-SerDes/PHY links, NoCs, and built-in self-test (BIST), it provides unified
-**FL**, **RTL**, and **val/rdy stream RTL** models with SystemVerilog
-translation and Verilator co-simulation out of the box.
+SerDes/PHY links, NoCs, and built-in self-test (BIST), it supports
+**arbitrary `GF(2)` LFSR polynomials** (any degree and tap count) as well as
+standard ITU-T/IEEE presets, with unified **FL**, **RTL**, and **val/rdy
+stream RTL** models, SystemVerilog translation, and Verilator co-simulation
+out of the box.
 
 <p align="center">
   <img src="docs/figs/prbs-system-overview.svg"
@@ -17,15 +19,18 @@ translation and Verilator co-simulation out of the box.
 
 ## Highlights
 
+- **Arbitrary `GF(2)` polynomials & standard presets**: pass *any* `GF(2)`
+  LFSR polynomial string of arbitrary degree `M >= 1` and arbitrary tap
+  count (trinomials, pentanomials, or custom polynomials such as
+  `'x^8 + x^6 + x^5 + x^4 + 1'`), or choose from built-in ITU-T O.150 /
+  IEEE 802.3 presets (`PRBS7`, `PRBS9`, `PRBS11`, `PRBS15`, `PRBS20`,
+  `PRBS23`, `PRBS31`) with standard polarity inversion defaults and
+  configurable bit ordering (`msb_first=True/False`).
 - **Decoupled LFSR state width (`M`) and datapath width (`W`)**: supports
   any parallel width `W >= 1`—including serial (`W = 1`), narrow parallel
   (`W < M`, e.g., 8/16-bit PRBS-31), and wide parallel (`W >= M`, e.g.,
   32-bit PRBS-7)—using an exact `M`-bit state register and compact active-tap
   XOR matrices with zero unused flip-flops.
-- **ITU-T O.150 / IEEE 802.3 compliant presets**: built-in `PRBS7`,
-  `PRBS9`, `PRBS11`, `PRBS15`, `PRBS20`, `PRBS23`, and `PRBS31` presets
-  with standard polarity inversion defaults, custom `GF(2)` polynomial
-  parsing, and configurable bit ordering (`msb_first=True/False`).
 - **Production-ready verification features**: multi-cycle shift-in lock
   acquisition, all-zeros / inverted all-ones lockup rejection, configurable
   unlock hysteresis, bitwise `popcount` error counting, and saturating
@@ -33,6 +38,82 @@ translation and Verilator co-simulation out of the box.
 - **Full PyMTL3 modeling & CLI flow**: bit-exact `FL`, `RTL`, and
   `SendIfcRTL`/`RecvIfcRTL` stream wrappers, plus a `pymtl3-prbs` CLI for
   inspecting unrolled XOR equations and emitting synthesizable SystemVerilog.
+
+---
+
+## Installation
+
+```bash
+pip install -e ".[dev]"
+```
+
+Requirements: Python >= 3.8, `pymtl3`, and `verilator` (optional, for
+Verilog co-simulation).
+
+---
+
+## Quickstart
+
+### RTL Generator & Verifier
+
+```python
+from pymtl3 import *
+from pymtl3_prbs import PatternGenerator, PatternVerifier
+
+# Standard preset: 16-bit parallel PRBS-31 (W = 16 < M = 31, invert=True)
+pg = PatternGenerator.from_prbs( 16, 'PRBS31', reg_out=False )
+pv = PatternVerifier.from_prbs(
+  16, 'PRBS31', lock_cycles=16, unlock_threshold=4, err_cnt_nbits=32
+)
+
+# Arbitrary GF(2) polynomial (any degree M >= 1 and arbitrary number of taps)
+pg_custom = PatternGenerator( 12, poly_str='x^8 + x^6 + x^5 + x^4 + 1' )
+pv_custom = PatternVerifier(
+  12, poly_str='x^8 + x^6 + x^5 + x^4 + 1', invert=False, msb_first=True
+)
+```
+
+### Val/Rdy Stream Wrappers
+
+```python
+from pymtl3.stdlib.stream import NormalQueueRTL
+from pymtl3_prbs import PatternGeneratorStreamRTL, PatternVerifierStreamRTL
+
+pg = PatternGeneratorStreamRTL.from_prbs( 16, 'PRBS31' )
+q  = NormalQueueRTL( pg.DataT, num_entries=2 )
+pv = PatternVerifierStreamRTL.from_prbs( 16, 'PRBS31' )
+
+pg.send //= q.recv
+q.send  //= pv.recv
+```
+
+### Functional-Level (FL) Models
+
+```python
+from pymtl3_prbs import PatternGeneratorFL, PatternVerifierFL
+
+pg = PatternGeneratorFL.from_prbs( 16, 'PRBS31', seed=97 )
+pv = PatternVerifierFL.from_prbs( 16, 'PRBS31', lock_cycles=12 )
+
+for _ in range( 64 ):
+  pv.check( pg.next_word() )
+
+assert pv.locked and pv.error_count == 0 and pv.ber == 0.0
+```
+
+### Command-Line Interface (`pymtl3-prbs`)
+
+```bash
+# List standard PRBS presets
+pymtl3-prbs presets
+
+# Inspect unrolled GF(2) next-state and output XOR equations (preset or arbitrary polynomial)
+pymtl3-prbs equations --poly PRBS7 --width 8
+pymtl3-prbs equations --poly "x^8 + x^6 + x^5 + x^4 + 1" --width 12
+
+# Emit synthesizable SystemVerilog for a 16-bit PRBS-31 verifier
+pymtl3-prbs translate --module pv --poly PRBS31 --width 16 -o Prbs31Verifier16b
+```
 
 ---
 
@@ -118,7 +199,17 @@ seedless, self-synchronizing BER checking across arbitrary `(M, W)`:
 
 ---
 
-## Standard PRBS Presets
+## Arbitrary Polynomials & Standard Presets
+
+Every RTL, StreamRTL, FL model, and CLI command accepts **arbitrary `GF(2)`
+LFSR polynomials** of any degree `M >= 1` and any number of taps (such as
+pentanomials `'x^8 + x^6 + x^5 + x^4 + 1'` or `'x^16 + x^14 + x^13 + x^11 + 1'`),
+in any term order (e.g., `'1 + x^6 + x^7'`), with explicit `invert=True/False`
+and `msb_first=True/False`. `LfsrComb` symbolically unrolls `W` serial steps
+at elaboration time to synthesize minimal active-tap XOR equations for any
+`(M, W)` pair.
+
+For convenience, the standard ITU-T O.150 / IEEE 802.3 presets are built in:
 
 | Preset   | Polynomial          | Degree (`M`) | Period ($2^M - 1$) | Default `invert` |
 | -------- | ------------------- | ------------ | ------------------ | ---------------- |
@@ -129,79 +220,6 @@ seedless, self-synchronizing BER checking across arbitrary `(M, W)`:
 | `PRBS20` | `x^20 + x^3 + 1`    | 20           | 1,048,575          | `False`          |
 | `PRBS23` | `x^23 + x^18 + 1`   | 23           | 8,388,607          | `True`           |
 | `PRBS31` | `x^31 + x^28 + 1`   | 31           | 2,147,483,647      | `True`           |
-
-Custom primitive polynomials (e.g., `'x^8 + x^6 + x^5 + x^4 + 1'`) can be
-passed directly to any constructor alongside explicit `invert=True/False`
-and `msb_first=True/False`.
-
----
-
-## Installation
-
-```bash
-pip install -e ".[dev]"
-```
-
-Requirements: Python >= 3.8, `pymtl3`, and `verilator` (optional, for
-Verilog co-simulation).
-
----
-
-## Quickstart
-
-### RTL Generator & Verifier
-
-```python
-from pymtl3 import *
-from pymtl3_prbs import PatternGenerator, PatternVerifier
-
-# 16-bit parallel PRBS-31 (W = 16 < M = 31, ITU-T/IEEE invert=True)
-pg = PatternGenerator.from_prbs( 16, 'PRBS31', reg_out=False )
-pv = PatternVerifier.from_prbs(
-  16, 'PRBS31', lock_cycles=16, unlock_threshold=4, err_cnt_nbits=32
-)
-```
-
-### Val/Rdy Stream Wrappers
-
-```python
-from pymtl3.stdlib.stream import NormalQueueRTL
-from pymtl3_prbs import PatternGeneratorStreamRTL, PatternVerifierStreamRTL
-
-pg = PatternGeneratorStreamRTL.from_prbs( 16, 'PRBS31' )
-q  = NormalQueueRTL( pg.DataT, num_entries=2 )
-pv = PatternVerifierStreamRTL.from_prbs( 16, 'PRBS31' )
-
-pg.send //= q.recv
-q.send  //= pv.recv
-```
-
-### Functional-Level (FL) Models
-
-```python
-from pymtl3_prbs import PatternGeneratorFL, PatternVerifierFL
-
-pg = PatternGeneratorFL.from_prbs( 16, 'PRBS31', seed=97 )
-pv = PatternVerifierFL.from_prbs( 16, 'PRBS31', lock_cycles=12 )
-
-for _ in range( 64 ):
-  pv.check( pg.next_word() )
-
-assert pv.locked and pv.error_count == 0 and pv.ber == 0.0
-```
-
-### Command-Line Interface (`pymtl3-prbs`)
-
-```bash
-# List standard PRBS presets
-pymtl3-prbs presets
-
-# Inspect unrolled GF(2) next-state and output XOR equations
-pymtl3-prbs equations --poly PRBS7 --width 8
-
-# Emit synthesizable SystemVerilog for a 16-bit PRBS-31 verifier
-pymtl3-prbs translate --module pv --poly PRBS31 --width 16 -o Prbs31Verifier16b
-```
 
 ---
 
