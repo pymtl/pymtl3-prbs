@@ -37,7 +37,7 @@ class PgPvComposition( Component ):
 
     # Interface
 
-    s.seed = InPort( s.T )
+    s.seed = InPort( 7 )
 
     s.pg_en           = InPort()
     s.pg_insert_error = InPort()
@@ -48,7 +48,7 @@ class PgPvComposition( Component ):
 
     # Components
 
-    s.pg = PatternGenerator( nbits, lfsr_bitmap )
+    s.pg = PatternGenerator( nbits, prbs7_poly )
     s.pv = PatternVerifier ( nbits, lfsr_bitmap )
 
     # Connections
