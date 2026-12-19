@@ -1,84 +1,229 @@
-# pymtl3-prbs
+<pre>
+=========================================================
+    ____        __  _____________   ____  ____  ____ _____
+   / __ \__  __/  |/  /_  __/ / /  / __ \/ __ \/ __ ) ___/
+  / /_/ / / / / /|_/ / / / / / /  / /_/ / /_/ / __  \__ \
+ / ____/ /_/ / /  / / / / / /___ / ____/ _, _/ /_/ /__/ /
+/_/    \__, /_/  /_/ /_/ /_____//_/   /_/ |_/_____/____/
+      /____/
+=========================================================
+</pre>
 
-PyMTL3 pseudorandom binary sequence (PRBS) generator, self-synchronizing
-verifier, and LFSR IP library.
+**`pymtl3-prbs`** is a parameterizable, synthesizable PyMTL3 IP library for
+pseudorandom binary sequence (**PRBS**) generation, self-synchronizing
+verification, and bit-error-rate (**BER**) testing. Built for high-speed
+SerDes/PHY links, NoCs, and built-in self-test (BIST), it provides unified
+**FL**, **RTL**, and **val/rdy stream RTL** models with SystemVerilog
+translation and Verilator co-simulation out of the box.
 
-## Features
+<p align="center">
+  <img src="docs/figs/prbs-system-overview.svg"
+       alt="pymtl3-prbs End-to-End Architecture" width="100%"/>
+</p>
+
+## Highlights
 
 - **Decoupled LFSR state width (`M`) and datapath width (`W`)**: supports
-  arbitrary `W >= 1`, including serial (`W = 1`), narrow parallel
+  any parallel width `W >= 1`—including serial (`W = 1`), narrow parallel
   (`W < M`, e.g., 8/16-bit PRBS-31), and wide parallel (`W >= M`, e.g.,
-  32-bit PRBS-7) without unused state registers.
-- **ITU-T O.150 / IEEE 802.3 presets & polarity inversion**: built-in
-  presets (`PRBS7`, `PRBS9`, `PRBS11`, `PRBS15`, `PRBS20`, `PRBS23`,
-  `PRBS31`) with standard polarity inversion defaults, custom polynomial
+  32-bit PRBS-7)—using an exact `M`-bit state register and compact active-tap
+  XOR matrices with zero unused flip-flops.
+- **ITU-T O.150 / IEEE 802.3 compliant presets**: built-in `PRBS7`,
+  `PRBS9`, `PRBS11`, `PRBS15`, `PRBS20`, `PRBS23`, and `PRBS31` presets
+  with standard polarity inversion defaults, custom `GF(2)` polynomial
   parsing, and configurable bit ordering (`msb_first=True/False`).
-- **PatternGenerator**: reset-to-seed initialization, automatic zero-seed
-  lockup guard, separate `en` (advance/hold) and `load` (seed reload),
-  non-corrupting single-bit (`insert_error`) and multi-bit (`error_mask`)
-  error injection, and optional registered output (`reg_out=True`).
-- **PatternVerifier**: multi-cycle shift-in self-synchronization for
-  `W < M`, lockup-state (all-zeros / inverted all-ones) rejection,
-  configurable unlock hysteresis (`unlock_threshold`), bit-error counting
-  via popcount, parameterized saturating `error_count` + `error_overflow`,
-  `error` / `error_vec`, `clear`, `hold`, and `force_relock`.
-- **FL models & PyMTL3 stream wrappers**: `PatternGeneratorFL`,
-  `PatternVerifierFL`, `PatternGeneratorStreamRTL` (`SendIfcRTL`), and
-  `PatternVerifierStreamRTL` (`RecvIfcRTL`).
+- **Production-ready verification features**: multi-cycle shift-in lock
+  acquisition, all-zeros / inverted all-ones lockup rejection, configurable
+  unlock hysteresis, bitwise `popcount` error counting, and saturating
+  error counters with sticky overflow.
+- **Full PyMTL3 modeling & CLI flow**: bit-exact `FL`, `RTL`, and
+  `SendIfcRTL`/`RecvIfcRTL` stream wrappers, plus a `pymtl3-prbs` CLI for
+  inspecting unrolled XOR equations and emitting synthesizable SystemVerilog.
+
+---
+
+## Microarchitecture
+
+### PatternGenerator
+
+`PatternGenerator` maintains an exact `M`-bit LFSR state register
+(`state_r`) driven by the combinational unrolled step engine `LfsrComb`.
+On `reset` or synchronous `load`, `state_r` initializes to `safe_seed`
+(automatically substituting `1` if `seed == 0` to prevent zero-lockup).
+Deasserting `en` holds state without losing sequence phase. Single-bit
+(`insert_error`) and multi-bit (`error_mask`) error injection is applied
+*after* the `state_next` feedback tap so TX errors never corrupt the
+generator LFSR. Setting `reg_out=True` inserts an optional pipeline
+register (`out_r`) on the output boundary for high-frequency timing closure.
+
+<p align="center">
+  <img src="docs/figs/pattern-generator-uarch.svg"
+       alt="PatternGenerator Microarchitecture" width="96%"/>
+</p>
+
+| Port           | Dir | Width | Description                                        |
+| -------------- | --- | ----- | -------------------------------------------------- |
+| `seed`         | In  | `M`   | Initial / reload LFSR state (`0` falls back to `1`) |
+| `en`           | In  | `1`   | Advance LFSR when `1`; hold state when `0`         |
+| `load`         | In  | `1`   | Synchronously reload `safe_seed` into `state_r`    |
+| `insert_error` | In  | `1`   | Non-corrupting LSB error injection                 |
+| `error_mask`   | In  | `W`   | Non-corrupting bitwise error-injection mask        |
+| `out`          | Out | `W`   | Generated PRBS word (optional `reg_out` pipeline)  |
+
+### PatternVerifier
+
+`PatternVerifier` follows a clean **Control Unit + Datapath** split for
+seedless, self-synchronizing BER checking across arbitrary `(M, W)`:
+
+- **Two-phase lock acquisition (`LOCK`)**: the **Sync State Builder**
+  normalizes received words into the internal un-inverted MSB-first domain
+  and either slices `[0:M]` (`W >= M`) or shifts `W` bits/cycle into
+  `lfsr_state_r` (`W < M`). `fill_count_r` guarantees at least `ceil(M/W)`
+  words are loaded before `match_count_r` begins counting `lock_cycles`
+  consecutive matches, preventing premature lock on narrow serial links.
+- **Lockup-state rejection**: the `!= 0 Guard` rejects the illegal LFSR
+  fixed point (`0` non-inverted, `~0` inverted) so a dead line cannot
+  falsely assert `locked`.
+- **Unlock hysteresis (`ERROR_COUNT`)**: while locked, the Mux selects
+  free-running `lfsr.state_next` so isolated bit errors never corrupt the
+  local reference LFSR. Every mismatched bit is summed via `Popcount` into
+  the parameterized saturating `error_count` (`C` bits) with sticky
+  `error_overflow`. Lock is dropped only after `unlock_threshold`
+  consecutive errored words (or `force_relock` / `~en`).
+
+<p align="center">
+  <img src="docs/figs/pattern-verifier-uarch.svg"
+       alt="PatternVerifier Microarchitecture" width="100%"/>
+</p>
+
+| Port             | Dir | Width | Description                                           |
+| ---------------- | --- | ----- | ----------------------------------------------------- |
+| `in_`            | In  | `W`   | Incoming PRBS word                                    |
+| `en`             | In  | `1`   | Master enable (`0` returns FSM to `IDLE` & unlocks)   |
+| `hold`           | In  | `1`   | Freeze pipeline, LFSR, and FSM on bubble/stall cycles |
+| `clear`          | In  | `1`   | Clear `error_count` & `error_overflow` while locked   |
+| `force_relock`   | In  | `1`   | Force return to `LOCK` for manual re-synchronization  |
+| `locked`         | Out | `1`   | High while in `ERROR_COUNT`                           |
+| `error`          | Out | `1`   | Per-cycle error pulse when locked and mismatched      |
+| `error_vec`      | Out | `W`   | Bitwise mismatch mask (`in_r ^ expected`) when locked |
+| `error_count`    | Out | `C`   | Parameterized saturating bit-error counter            |
+| `error_overflow` | Out | `1`   | Sticky saturation indicator                           |
+
+### Stream Wrappers & FL Models
+
+- **`PatternGeneratorStreamRTL`** (`SendIfcRTL`): drives `send.val = en & ~load`
+  and advances `PatternGenerator` only on `send.val & send.rdy`, holding
+  `send.msg` rock-steady under downstream backpressure with zero
+  combinational `rdy -> val` loop.
+- **`PatternVerifierStreamRTL`** (`RecvIfcRTL`): drives `recv.rdy = en` and
+  maps `pv.hold = ~recv.val`, pausing seamlessly across upstream bubbles
+  without dropping lock or counting spurious errors.
+- **`PatternGeneratorFL` / `PatternVerifierFL`**: fast pure-Python
+  functional-level models matching RTL lock, hysteresis, popcount,
+  saturation, and BER semantics (`pv.ber`).
+
+---
 
 ## Standard PRBS Presets
 
-| Preset   | Polynomial          | Degree (`M`) | Default `invert` |
-| -------- | ------------------- | ------------ | ---------------- |
-| `PRBS7`  | `x^7 + x^6 + 1`     | 7            | `False`          |
-| `PRBS9`  | `x^9 + x^5 + 1`     | 9            | `False`          |
-| `PRBS11` | `x^11 + x^9 + 1`    | 11           | `False`          |
-| `PRBS15` | `x^15 + x^14 + 1`   | 15           | `True`           |
-| `PRBS20` | `x^20 + x^3 + 1`    | 20           | `False`          |
-| `PRBS23` | `x^23 + x^18 + 1`   | 23           | `True`           |
-| `PRBS31` | `x^31 + x^28 + 1`   | 31           | `True`           |
+| Preset   | Polynomial          | Degree (`M`) | Period ($2^M - 1$) | Default `invert` |
+| -------- | ------------------- | ------------ | ------------------ | ---------------- |
+| `PRBS7`  | `x^7 + x^6 + 1`     | 7            | 127                | `False`          |
+| `PRBS9`  | `x^9 + x^5 + 1`     | 9            | 511                | `False`          |
+| `PRBS11` | `x^11 + x^9 + 1`    | 11           | 2,047              | `False`          |
+| `PRBS15` | `x^15 + x^14 + 1`   | 15           | 32,767             | `True`           |
+| `PRBS20` | `x^20 + x^3 + 1`    | 20           | 1,048,575          | `False`          |
+| `PRBS23` | `x^23 + x^18 + 1`   | 23           | 8,388,607          | `True`           |
+| `PRBS31` | `x^31 + x^28 + 1`   | 31           | 2,147,483,647      | `True`           |
+
+Custom primitive polynomials (e.g., `'x^8 + x^6 + x^5 + x^4 + 1'`) can be
+passed directly to any constructor alongside explicit `invert=True/False`
+and `msb_first=True/False`.
+
+---
+
+## Installation
+
+```bash
+pip install -e ".[dev]"
+```
+
+Requirements: Python >= 3.8, `pymtl3`, and `verilator` (optional, for
+Verilog co-simulation).
+
+---
 
 ## Quickstart
 
-### RTL Generator and Verifier
+### RTL Generator & Verifier
 
 ```python
 from pymtl3 import *
 from pymtl3_prbs import PatternGenerator, PatternVerifier
 
-pg = PatternGenerator.from_prbs( 16, 'PRBS31' )
-pv = PatternVerifier.from_prbs( 16, 'PRBS31', lock_cycles=16, unlock_threshold=4 )
+# 16-bit parallel PRBS-31 (W = 16 < M = 31, ITU-T/IEEE invert=True)
+pg = PatternGenerator.from_prbs( 16, 'PRBS31', reg_out=False )
+pv = PatternVerifier.from_prbs(
+  16, 'PRBS31', lock_cycles=16, unlock_threshold=4, err_cnt_nbits=32
+)
 ```
 
 ### Val/Rdy Stream Wrappers
 
 ```python
+from pymtl3.stdlib.stream import NormalQueueRTL
 from pymtl3_prbs import PatternGeneratorStreamRTL, PatternVerifierStreamRTL
 
 pg = PatternGeneratorStreamRTL.from_prbs( 16, 'PRBS31' )
+q  = NormalQueueRTL( pg.DataT, num_entries=2 )
 pv = PatternVerifierStreamRTL.from_prbs( 16, 'PRBS31' )
+
+pg.send //= q.recv
+q.send  //= pv.recv
 ```
 
-### Functional-Level Models
+### Functional-Level (FL) Models
 
 ```python
 from pymtl3_prbs import PatternGeneratorFL, PatternVerifierFL
 
 pg = PatternGeneratorFL.from_prbs( 16, 'PRBS31', seed=97 )
 pv = PatternVerifierFL.from_prbs( 16, 'PRBS31', lock_cycles=12 )
+
 for _ in range( 64 ):
   pv.check( pg.next_word() )
-assert pv.locked and pv.error_count == 0
+
+assert pv.locked and pv.error_count == 0 and pv.ber == 0.0
 ```
 
-## Installation & Testing
+### Command-Line Interface (`pymtl3-prbs`)
 
 ```bash
-pip install -e ".[dev]"
+# List standard PRBS presets
+pymtl3-prbs presets
 
-# Python simulation tests
+# Inspect unrolled GF(2) next-state and output XOR equations
+pymtl3-prbs equations --poly PRBS7 --width 8
+
+# Emit synthesizable SystemVerilog for a 16-bit PRBS-31 verifier
+pymtl3-prbs translate --module pv --poly PRBS31 --width 16 -o Prbs31Verifier16b
+```
+
+---
+
+## Verification
+
+```bash
+# Fast Python simulation test suite (utils, FL, RTL, StreamRTL, CLI)
 pytest -v
 
-# Verilog translation + Verilator co-simulation tests
+# Full SystemVerilog translation + Verilator co-simulation
 pytest -v --test-verilog=zeros
 ```
+
+---
+
+## License
+
+`pymtl3-prbs` is offered under the **BSD 3-Clause License**. See
+[LICENSE](LICENSE) for details.

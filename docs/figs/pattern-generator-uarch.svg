@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 940 410" width="940" height="410">
+  <defs>
+    <marker id="arr-blk" viewBox="0 0 10 10" refX="8.5" refY="5"
+            markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#111111"/>
+    </marker>
+    <marker id="arr-blu" viewBox="0 0 10 10" refX="8.5" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#2563ab"/>
+    </marker>
+    <style>
+      .bg       { fill: #ffffff; }
+      .title    { font-family: Georgia, "Times New Roman", serif; font-size: 16px; font-weight: bold; fill: #111111; }
+      .sec      { font-family: Georgia, "Times New Roman", serif; font-size: 13px; font-weight: bold; fill: #111111; }
+      .lbl      { font-family: Georgia, "Times New Roman", serif; font-size: 12px; fill: #111111; }
+      .lbl-sm   { font-family: Georgia, "Times New Roman", serif; font-size: 10.5px; fill: #333333; }
+      .sig      { font-family: "SFMono-Regular", Menlo, Consolas, "Courier New", monospace; font-size: 10.5px; fill: #111111; }
+      .ctrl     { font-family: "SFMono-Regular", Menlo, Consolas, "Courier New", monospace; font-size: 10.5px; fill: #2563ab; }
+      .box-mod  { fill: #ffffff; stroke: #111111; stroke-width: 2; }
+      .box-comb { fill: #ffffff; stroke: #111111; stroke-width: 2; }
+      .box-reg  { fill: #c5dca0; stroke: #2d5a1b; stroke-width: 2; }
+      .box-opt  { fill: #f8faf5; stroke: #2d5a1b; stroke-width: 1.8; stroke-dasharray: 5,3; }
+      .bus      { fill: none; stroke: #111111; stroke-width: 2.2; }
+      .wire-c   { fill: none; stroke: #2563ab; stroke-width: 1.5; }
+      .clk-tri  { fill: #ffffff; stroke: #2d5a1b; stroke-width: 1.6; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="940" height="410"/>
+
+  <!-- Header -->
+  <text class="title" x="470" y="28" text-anchor="middle">
+    PatternGenerator Microarchitecture (Decoupled M-bit State, W-bit Parallel Output)
+  </text>
+
+  <!-- Outer Module Frame -->
+  <rect class="box-mod" x="76" y="46" width="788" height="298"/>
+  <text class="sec" x="92" y="66" text-anchor="start">PatternGenerator</text>
+
+  <!-- =================================================================== -->
+  <!-- Seed input & Zero-Seed Lockup Guard                                 -->
+  <!-- =================================================================== -->
+  <line class="bus" x1="16" y1="216" x2="102" y2="216" marker-end="url(#arr-blk)"/>
+  <line x1="42" y1="222" x2="50" y2="210" stroke="#111111" stroke-width="1.6"/>
+  <text class="sig" x="46" y="203" text-anchor="middle">seed[M]</text>
+
+  <rect class="box-comb" x="104" y="188" width="112" height="56"/>
+  <text class="lbl" x="160" y="209" text-anchor="middle" font-weight="bold">Zero Guard</text>
+  <text class="sig" x="160" y="226" text-anchor="middle">seed!=0 ? seed</text>
+  <text class="sig" x="160" y="238" text-anchor="middle">: M'd1</text>
+
+  <line class="bus" x1="216" y1="216" x2="262" y2="216" marker-end="url(#arr-blk)"/>
+  <text class="sig" x="239" y="231" text-anchor="middle">safe</text>
+
+  <!-- =================================================================== -->
+  <!-- 2:1 Next-State Mux (Batten trapezoid)                               -->
+  <!-- =================================================================== -->
+  <polygon class="box-comb" points="264,148 296,164 296,224 264,240"/>
+  <text class="sig" x="275" y="174" text-anchor="middle">0</text>
+  <text class="sig" x="275" y="220" text-anchor="middle">1</text>
+  <text class="lbl-sm" x="282" y="198" text-anchor="middle">mux</text>
+
+  <line class="wire-c" x1="280" y1="112" x2="280" y2="154" marker-end="url(#arr-blu)"/>
+  <text class="ctrl" x="280" y="106" text-anchor="middle">reset | load</text>
+
+  <!-- =================================================================== -->
+  <!-- LFSR State Register (Batten olive-green FF with clock triangle)     -->
+  <!-- =================================================================== -->
+  <line class="bus" x1="296" y1="194" x2="358" y2="194" marker-end="url(#arr-blk)"/>
+
+  <rect class="box-reg" x="360" y="156" width="74" height="76"/>
+  <polygon class="clk-tri" points="390,232 397,219 404,232"/>
+  <text class="sig" x="397" y="186" text-anchor="middle" font-weight="bold">state_r</text>
+  <text class="lbl-sm" x="397" y="202" text-anchor="middle">M-bit FF</text>
+
+  <line class="wire-c" x1="397" y1="118" x2="397" y2="154" marker-end="url(#arr-blu)"/>
+  <text class="ctrl" x="397" y="100" text-anchor="middle">en | load</text>
+  <text class="ctrl" x="397" y="113" text-anchor="middle">| reset</text>
+  <text class="lbl-sm" x="397" y="249" text-anchor="middle" fill="#2d5a1b">(holds when en=0)</text>
+
+  <!-- =================================================================== -->
+  <!-- LfsrComb: Unrolled Compact XOR Matrix                               -->
+  <!-- =================================================================== -->
+  <line class="bus" x1="434" y1="194" x2="478" y2="194" marker-end="url(#arr-blk)"/>
+  <line x1="452" y1="200" x2="460" y2="188" stroke="#111111" stroke-width="1.6"/>
+  <text class="sig" x="456" y="182" text-anchor="middle">M</text>
+
+  <rect class="box-comb" x="480" y="142" width="152" height="104"/>
+  <text class="sec" x="556" y="164" text-anchor="middle">LfsrComb</text>
+  <text class="lbl-sm" x="556" y="182" text-anchor="middle">Compact unrolled</text>
+  <text class="lbl-sm" x="556" y="197" text-anchor="middle">GF(2) XOR matrix</text>
+  <text class="lbl-sm" x="556" y="215" text-anchor="middle">MSB/LSB bit order</text>
+  <text class="lbl-sm" x="556" y="230" text-anchor="middle">Optional ~ (invert)</text>
+
+  <!-- state_next feedback loop over the top to Mux input 0 -->
+  <path class="bus" d="M 556 142 L 556 76 L 236 76 L 236 170 L 262 170" marker-end="url(#arr-blk)"/>
+  <line x1="506" y1="82" x2="514" y2="70" stroke="#111111" stroke-width="1.6"/>
+  <text class="sig" x="510" y="65" text-anchor="middle">state_next[M]</text>
+
+  <!-- =================================================================== -->
+  <!-- Non-corrupting TX Error Injection XOR                               -->
+  <!-- =================================================================== -->
+  <line class="bus" x1="632" y1="194" x2="676" y2="194" marker-end="url(#arr-blk)"/>
+  <line x1="650" y1="200" x2="658" y2="188" stroke="#111111" stroke-width="1.6"/>
+  <text class="sig" x="654" y="182" text-anchor="middle">W</text>
+
+  <circle class="box-comb" cx="694" cy="194" r="16"/>
+  <line x1="684" y1="194" x2="704" y2="194" stroke="#111111" stroke-width="1.8"/>
+  <line x1="694" y1="184" x2="694" y2="204" stroke="#111111" stroke-width="1.8"/>
+  <text class="lbl-sm" x="694" y="168" text-anchor="middle">Non-corrupting</text>
+
+  <!-- Error combine box below XOR -->
+  <rect class="box-comb" x="630" y="260" width="128" height="44"/>
+  <text class="sig" x="694" y="278" text-anchor="middle">error_mask |</text>
+  <text class="sig" x="694" y="294" text-anchor="middle">zext(insert_error)</text>
+
+  <line class="bus" x1="694" y1="260" x2="694" y2="212" marker-end="url(#arr-blk)"/>
+
+  <!-- Control inputs entering cleanly from below module frame -->
+  <line class="wire-c" x1="662" y1="362" x2="662" y2="306" marker-end="url(#arr-blu)"/>
+  <text class="ctrl" x="654" y="362" text-anchor="end">insert_error</text>
+
+  <line class="wire-c" x1="726" y1="362" x2="726" y2="306" marker-end="url(#arr-blu)"/>
+  <text class="ctrl" x="734" y="362" text-anchor="start">error_mask[W]</text>
+
+  <!-- =================================================================== -->
+  <!-- Optional Registered Output Stage (reg_out=True)                     -->
+  <!-- =================================================================== -->
+  <line class="bus" x1="710" y1="194" x2="758" y2="194" marker-end="url(#arr-blk)"/>
+
+  <rect class="box-opt" x="760" y="156" width="76" height="76"/>
+  <polygon class="clk-tri" points="791,232 798,219 805,232"/>
+  <text class="sig" x="798" y="182" text-anchor="middle" font-weight="bold">out_r</text>
+  <text class="lbl-sm" x="798" y="198" text-anchor="middle">optional</text>
+  <text class="lbl-sm" x="798" y="211" text-anchor="middle">(reg_out)</text>
+
+  <line class="wire-c" x1="798" y1="112" x2="798" y2="154" marker-end="url(#arr-blu)"/>
+  <text class="ctrl" x="798" y="106" text-anchor="middle">en &amp; ~load</text>
+
+  <!-- Final Output Port -->
+  <line class="bus" x1="836" y1="194" x2="922" y2="194" marker-end="url(#arr-blk)"/>
+  <line x1="882" y1="200" x2="890" y2="188" stroke="#111111" stroke-width="1.6"/>
+  <text class="sig" x="896" y="182" text-anchor="middle">out[W]</text>
+
+  <!-- =================================================================== -->
+  <!-- Batten Visual Key / Legend                                          -->
+  <!-- =================================================================== -->
+  <rect class="box-reg" x="116" y="378" width="22" height="18"/>
+  <polygon class="clk-tri" points="123,396 127,389 131,396"/>
+  <text class="lbl-sm" x="146" y="391">State Register (FF)</text>
+
+  <rect class="box-comb" x="288" y="378" width="22" height="18"/>
+  <text class="lbl-sm" x="318" y="391">Combinational Logic</text>
+
+  <line class="bus" x1="468" y1="387" x2="500" y2="387" marker-end="url(#arr-blk)"/>
+  <text class="lbl-sm" x="508" y="391">Datapath Bus (width M / W)</text>
+
+  <line class="wire-c" x1="690" y1="387" x2="722" y2="387" marker-end="url(#arr-blu)"/>
+  <text class="lbl-sm" x="730" y="391" fill="#2563ab">Control Signal</text>
+</svg>
