@@ -1,222 +1,137 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 1020 400" width="1020" height="400">
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+     viewBox="1 -4 609 154" width="609" height="154" role="img">
+  <title>pymtl3-prbs End-to-End Architecture</title>
+  <desc>End-to-end PatternGenerator -&gt; Channel/Queue -&gt; PatternVerifier composition with optional SendIfcRTL/RecvIfcRTL stream wrappers.</desc>
+  <sodipodi:namedview pagecolor="#ffffff" bordercolor="#666666" inkscape:document-units="px" showgrid="true">
+    <inkscape:grid type="xygrid" spacingx="10" spacingy="10" empspacing="5" snapvisiblegridlinesonly="true"/>
+  </sodipodi:namedview>
   <defs>
-    <marker id="arr-blk" viewBox="0 0 10 10" refX="8.5" refY="5"
-            markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#111111"/>
-    </marker>
-    <marker id="arr-blu" viewBox="0 0 10 10" refX="8.5" refY="5"
-            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#2563ab"/>
-    </marker>
-    <style>
-      .bg       { fill: #ffffff; }
-      .title    { font-family: Georgia, "Times New Roman", serif; font-size: 16.5px; font-weight: bold; fill: #111111; }
-      .sec      { font-family: Georgia, "Times New Roman", serif; font-size: 13px; font-weight: bold; fill: #111111; }
-      .lbl      { font-family: Georgia, "Times New Roman", serif; font-size: 11.5px; fill: #111111; }
-      .lbl-sm   { font-family: Georgia, "Times New Roman", serif; font-size: 10.5px; fill: #333333; }
-      .sig      { font-family: "SFMono-Regular", Menlo, Consolas, "Courier New", monospace; font-size: 10.5px; fill: #111111; }
-      .ctrl     { font-family: "SFMono-Regular", Menlo, Consolas, "Courier New", monospace; font-size: 10px; fill: #2563ab; }
-      .ctrl-s   { font-family: Georgia, "Times New Roman", serif; font-size: 10.5px; fill: #2563ab; }
-      .box-mod  { fill: #ffffff; stroke: #111111; stroke-width: 2; }
-      .box-wrap { fill: #f8f9fa; stroke: #555555; stroke-width: 1.5; stroke-dasharray: 5,3; }
-      .box-comb { fill: #ffffff; stroke: #111111; stroke-width: 1.8; }
-      .box-reg  { fill: #c5dca0; stroke: #2d5a1b; stroke-width: 1.8; }
-      .box-chan { fill: #f4f6f8; stroke: #555555; stroke-width: 1.5; stroke-dasharray: 4,3; }
-      .box-pill { fill: #f8f9fa; stroke: #888888; stroke-width: 1.2; }
-      .bus      { fill: none; stroke: #111111; stroke-width: 2.2; }
-      .wire-c   { fill: none; stroke: #2563ab; stroke-width: 1.4; }
-      .clk-tri  { fill: #ffffff; stroke: #2d5a1b; stroke-width: 1.5; }
-    </style>
+    <marker id="arrow_000000_md" viewBox="0 0 8 4.8" markerWidth="8" markerHeight="4.8" refX="7.8" refY="2.4" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M 0,0 L 8,2.4 L 0,4.8 L 1.92,2.4 Z" fill="#000000"/>
+  </marker>
+    <marker id="arrow_000000_xs" viewBox="0 0 5.6 3.5" markerWidth="5.6" markerHeight="3.5" refX="5.4" refY="1.75" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M 0,0 L 5.6,1.75 L 0,3.5 L 1.34,1.75 Z" fill="#000000"/>
+  </marker>
+    <marker id="arrow_4588d6_sm" viewBox="0 0 6.8 4.1" markerWidth="6.8" markerHeight="4.1" refX="6.6" refY="2.05" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M 0,0 L 6.8,2.05 L 0,4.1 L 1.63,2.05 Z" fill="#4588d6"/>
+  </marker>
   </defs>
-
-  <rect class="bg" x="0" y="0" width="1020" height="400"/>
-
-  <!-- Figure Header -->
-  <text class="title" x="510" y="28" text-anchor="middle">
-    pymtl3-prbs: End-to-End PRBS Generation &amp; Verification IP Architecture
-  </text>
-
-  <!-- =================================================================== -->
-  <!-- Left: PatternGenerator (+ optional StreamRTL wrapper)               -->
-  <!-- =================================================================== -->
-  <rect class="box-wrap" x="76" y="76" width="292" height="206" rx="3"/>
-  <rect class="box-mod" x="90" y="88" width="264" height="166"/>
-  <text class="sec" x="222" y="108" text-anchor="middle">PatternGenerator</text>
-  <text class="lbl-sm" x="222" y="273" text-anchor="middle">
-    PatternGeneratorStreamRTL (SendIfcRTL)
-  </text>
-
-  <!-- Control inputs entering top of PatternGenerator -->
-  <line class="wire-c" x1="122" y1="60" x2="122" y2="86" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="122" y="55" text-anchor="middle">en</text>
-
-  <line class="wire-c" x1="168" y1="60" x2="168" y2="86" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="168" y="55" text-anchor="middle">load</text>
-
-  <line class="wire-c" x1="238" y1="60" x2="238" y2="86" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="238" y="55" text-anchor="middle">insert_error</text>
-
-  <line class="wire-c" x1="326" y1="60" x2="326" y2="86" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="326" y="55" text-anchor="middle">error_mask[W]</text>
-
-  <!-- Seed input from left -->
-  <line class="bus" x1="16" y1="176" x2="110" y2="176" marker-end="url(#arr-blk)"/>
-  <line x1="40" y1="182" x2="48" y2="170" stroke="#111111" stroke-width="1.6"/>
-  <text class="sig" x="44" y="164" text-anchor="middle">seed[M]</text>
-
-  <!-- Internal blocks: state_r -> LfsrComb -> XOR -> optional out_r -->
-  <rect class="box-reg" x="112" y="150" width="46" height="52"/>
-  <polygon class="clk-tri" points="129,202 135,192 141,202"/>
-  <text class="sig" x="135" y="170" text-anchor="middle">state</text>
-  <text class="sig" x="135" y="182" text-anchor="middle">_r</text>
-  <text class="lbl-sm" x="135" y="218" text-anchor="middle">M-bit</text>
-
-  <line class="bus" x1="158" y1="176" x2="176" y2="176" marker-end="url(#arr-blk)"/>
-
-  <rect class="box-comb" x="178" y="146" width="76" height="60"/>
-  <text class="lbl" x="216" y="169" text-anchor="middle" font-weight="bold">LfsrComb</text>
-  <text class="lbl-sm" x="216" y="184" text-anchor="middle">M → W XOR</text>
-  <text class="lbl-sm" x="216" y="197" text-anchor="middle">(± invert)</text>
-
-  <!-- State feedback arc -->
-  <path class="bus" d="M 216 146 L 216 128 L 135 128 L 135 148" marker-end="url(#arr-blk)"/>
-  <text class="lbl-sm" x="176" y="123" text-anchor="middle">state_next[M]</text>
-
-  <!-- Error XOR circle -->
-  <line class="bus" x1="254" y1="176" x2="274" y2="176" marker-end="url(#arr-blk)"/>
-  <circle class="box-comb" cx="286" cy="176" r="11"/>
-  <line x1="279" y1="176" x2="293" y2="176" stroke="#111111" stroke-width="1.6"/>
-  <line x1="286" y1="169" x2="286" y2="183" stroke="#111111" stroke-width="1.6"/>
-  <text class="lbl-sm" x="286" y="202" text-anchor="middle">TX err</text>
-
-  <!-- Optional out_r -->
-  <line class="bus" x1="297" y1="176" x2="312" y2="176" marker-end="url(#arr-blk)"/>
-  <rect class="box-reg" x="314" y="154" width="28" height="44" stroke-dasharray="3,2"/>
-  <polygon class="clk-tri" points="323,198 328,190 333,198"/>
-  <text class="lbl-sm" x="328" y="175" text-anchor="middle">opt</text>
-  <text class="lbl-sm" x="328" y="212" text-anchor="middle">reg</text>
-
-  <!-- =================================================================== -->
-  <!-- Middle: Channel / Link / DUT                                        -->
-  <!-- =================================================================== -->
-  <rect class="box-chan" x="406" y="116" width="126" height="120" rx="4"/>
-  <text class="sec" x="469" y="139" text-anchor="middle">Link / DUT</text>
-  <text class="lbl-sm" x="469" y="160" text-anchor="middle">SerDes / PHY</text>
-  <text class="lbl-sm" x="469" y="176" text-anchor="middle">NoC / Queue</text>
-  <text class="lbl-sm" x="469" y="198" text-anchor="middle" fill="#a61c1c">Bit errors / bursts</text>
-  <text class="ctrl-s" x="469" y="215" text-anchor="middle">val / rdy stalls</text>
-
-  <!-- Datapath bus PG -> Channel -->
-  <line class="bus" x1="342" y1="176" x2="404" y2="176" marker-end="url(#arr-blk)"/>
-  <line x1="382" y1="182" x2="390" y2="170" stroke="#111111" stroke-width="1.6"/>
-  <text class="sig" x="386" y="164" text-anchor="middle">W</text>
-
-  <!-- =================================================================== -->
-  <!-- Right: PatternVerifier (+ optional StreamRTL wrapper)               -->
-  <!-- =================================================================== -->
-  <rect class="box-wrap" x="570" y="76" width="302" height="206" rx="3"/>
-  <rect class="box-mod" x="582" y="88" width="278" height="166"/>
-  <text class="sec" x="721" y="108" text-anchor="middle">PatternVerifier</text>
-  <text class="lbl-sm" x="721" y="273" text-anchor="middle">
-    PatternVerifierStreamRTL (RecvIfcRTL)
-  </text>
-
-  <!-- Datapath bus Channel -> PV (drawn above PV frame so arrowhead shows) -->
-  <line class="bus" x1="532" y1="176" x2="594" y2="176" marker-end="url(#arr-blk)"/>
-  <line x1="548" y1="182" x2="556" y2="170" stroke="#111111" stroke-width="1.6"/>
-  <text class="sig" x="552" y="164" text-anchor="middle">W</text>
-
-  <!-- Control inputs entering top of PatternVerifier -->
-  <line class="wire-c" x1="620" y1="60" x2="620" y2="86" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="620" y="55" text-anchor="middle">en</text>
-
-  <line class="wire-c" x1="668" y1="60" x2="668" y2="86" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="668" y="55" text-anchor="middle">hold</text>
-
-  <line class="wire-c" x1="724" y1="60" x2="724" y2="86" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="724" y="55" text-anchor="middle">clear</text>
-
-  <line class="wire-c" x1="802" y1="60" x2="802" y2="86" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="802" y="55" text-anchor="middle">force_relock</text>
-
-  <!-- Internal mini blocks in PV -->
-  <rect class="box-reg" x="596" y="150" width="38" height="52"/>
-  <polygon class="clk-tri" points="609,202 615,192 621,202"/>
-  <text class="sig" x="615" y="178" text-anchor="middle">in_r</text>
-  <text class="lbl-sm" x="615" y="218" text-anchor="middle">W-bit</text>
-
-  <!-- Upper branch: Sync + LfsrComb -->
-  <path class="bus" d="M 634 166 L 652 166 L 652 142 L 664 142" marker-end="url(#arr-blk)"/>
-  <rect class="box-comb" x="666" y="122" width="90" height="42"/>
-  <text class="lbl" x="711" y="140" text-anchor="middle" font-weight="bold">Self-Sync</text>
-  <text class="lbl-sm" x="711" y="155" text-anchor="middle">LfsrComb (M)</text>
-
-  <!-- Lower branch: XOR + Popcount -->
-  <path class="bus" d="M 634 188 L 694 188" marker-end="url(#arr-blk)"/>
-  <path class="bus" d="M 711 164 L 711 176" marker-end="url(#arr-blk)"/>
-  <circle class="box-comb" cx="711" cy="188" r="11"/>
-  <line x1="704" y1="188" x2="718" y2="188" stroke="#111111" stroke-width="1.6"/>
-  <line x1="711" y1="181" x2="711" y2="195" stroke="#111111" stroke-width="1.6"/>
-
-  <!-- Hysteresis FSM + Popcount/Counter -->
-  <rect class="box-comb" x="774" y="122" width="74" height="42"/>
-  <text class="lbl" x="811" y="140" text-anchor="middle" font-weight="bold">Lock FSM</text>
-  <text class="lbl-sm" x="811" y="155" text-anchor="middle">Hysteresis</text>
-
-  <line class="wire-c" x1="756" y1="142" x2="772" y2="142" marker-end="url(#arr-blu)"/>
-  <path class="wire-c" d="M 762 188 L 762 154 L 772 154" marker-end="url(#arr-blu)"/>
-
-  <rect class="box-reg" x="774" y="174" width="74" height="54"/>
-  <polygon class="clk-tri" points="805,228 811,218 817,228"/>
-  <text class="lbl" x="811" y="192" text-anchor="middle" font-weight="bold">Popcnt</text>
-  <text class="lbl-sm" x="811" y="207" text-anchor="middle">Sat. Cnt</text>
-  <line class="bus" x1="722" y1="188" x2="772" y2="188" marker-end="url(#arr-blk)"/>
-
-  <!-- Outputs exiting right of PatternVerifier -->
-  <line class="wire-c" x1="860" y1="126" x2="896" y2="126" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="902" y="130" text-anchor="start">locked</text>
-
-  <line class="wire-c" x1="860" y1="150" x2="896" y2="150" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="902" y="154" text-anchor="start">error</text>
-
-  <line class="bus" x1="860" y1="176" x2="896" y2="176" marker-end="url(#arr-blk)"/>
-  <text class="sig" x="902" y="180" text-anchor="start">error_vec[W]</text>
-
-  <line class="bus" x1="860" y1="202" x2="896" y2="202" marker-end="url(#arr-blk)"/>
-  <text class="sig" x="902" y="206" text-anchor="start">error_count[C]</text>
-
-  <line class="wire-c" x1="860" y1="226" x2="896" y2="226" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="902" y="230" text-anchor="start">error_overflow</text>
-
-  <!-- =================================================================== -->
-  <!-- Bottom Feature Highlights Strip                                     -->
-  <!-- =================================================================== -->
-  <rect class="box-pill" x="30" y="304" width="306" height="76" rx="3"/>
-  <text class="sec" x="183" y="325" text-anchor="middle">Decoupled State (M) &amp; Data (W)</text>
-  <text class="lbl-sm" x="183" y="344" text-anchor="middle">
-    W = 1 serial · W &lt; M (e.g., 8/16b PRBS-31)
-  </text>
-  <text class="lbl-sm" x="183" y="362" text-anchor="middle">
-    W ≥ M (e.g., 32b PRBS-7) · Zero unused FFs
-  </text>
-
-  <rect class="box-pill" x="358" y="304" width="304" height="76" rx="3"/>
-  <text class="sec" x="510" y="325" text-anchor="middle">ITU-T O.150 / IEEE 802.3 Presets</text>
-  <text class="lbl-sm" x="510" y="344" text-anchor="middle">
-    PRBS-7, 9, 11, 15, 20, 23, 31 + custom GF(2)
-  </text>
-  <text class="lbl-sm" x="510" y="362" text-anchor="middle">
-    Auto polarity inversion · MSB/LSB bit order
-  </text>
-
-  <rect class="box-pill" x="684" y="304" width="306" height="76" rx="3"/>
-  <text class="sec" x="837" y="325" text-anchor="middle">PyMTL3 FL / RTL / Stream / SV</text>
-  <text class="lbl-sm" x="837" y="344" text-anchor="middle">
-    Bit-exact FL ↔ RTL ↔ Verilator co-sim
-  </text>
-  <text class="lbl-sm" x="837" y="362" text-anchor="middle">
-    Synthesizable SV via pymtl3-prbs CLI
-  </text>
+  <rect id="canvas-bg" x="1" y="-4" width="609" height="154" fill="#ffffff" stroke="none"/>
+  <g id="layer-containers" inkscape:groupmode="layer" inkscape:label="Containers &amp; Frames">
+    <g id="cont_1" data-kind="container">
+    <rect x="42" y="22" width="184" height="122" fill="#ffffff" stroke="#000000" stroke-width="0.85" stroke-dasharray="5,3.5"/>
+  </g>
+    <g id="cont_2" data-kind="container">
+    <rect x="48" y="28" width="172" height="98" fill="#ffffff" stroke="#000000" stroke-width="1.25"/>
+  </g>
+    <g id="cont_6" data-kind="container">
+    <rect x="352" y="22" width="188" height="122" fill="#ffffff" stroke="#000000" stroke-width="0.85" stroke-dasharray="5,3.5"/>
+  </g>
+    <g id="cont_7" data-kind="container">
+    <rect x="358" y="28" width="176" height="98" fill="#ffffff" stroke="#000000" stroke-width="1.25"/>
+  </g>
+  </g>
+  <g id="layer-wires" inkscape:groupmode="layer" inkscape:label="Wires &amp; Buses">
+    <path d="M 8,82 L 64,82" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 79,82 L 98,82" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 125,64 L 125,52 L 55,52 L 55,72 L 64,72" fill="none" stroke="#000000" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 152,82 L 164,82" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 180,82 L 194,82" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 80,12 L 80,28" fill="none" stroke="#4588d6" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 118,12 L 118,28" fill="none" stroke="#4588d6" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 172,12 L 172,28" fill="none" stroke="#4588d6" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 209,82 L 258,82" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 320,82 L 370,82" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 385,82 L 393,82 L 393,62 L 402,62" fill="none" stroke="#000000" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <circle cx="393" cy="82" r="2" fill="#000000"/>
+    <path d="M 393,82 L 393,96 L 418.5,96" fill="none" stroke="#000000" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 426,76 L 426,88.5" fill="none" stroke="#000000" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 450,57 L 472,57" fill="none" stroke="#4588d6" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 433.5,96 L 472,96" fill="none" stroke="#000000" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <circle cx="460" cy="96" r="2" fill="#000000"/>
+    <path d="M 460,96 L 460,67 L 472,67" fill="none" stroke="#000000" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 386,12 L 386,28" fill="none" stroke="#4588d6" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 424,12 L 424,28" fill="none" stroke="#4588d6" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 464,12 L 464,28" fill="none" stroke="#4588d6" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 508,12 L 508,28" fill="none" stroke="#4588d6" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 524,57 L 568,57" fill="none" stroke="#4588d6" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 524,67 L 568,67" fill="none" stroke="#4588d6" stroke-width="0.95" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 524,96 L 568,96" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <circle cx="450" cy="96" r="2" fill="#000000"/>
+    <path d="M 450,96 L 450,118 L 568,118" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+  </g>
+  <g id="layer-blocks" inkscape:groupmode="layer" inkscape:label="Modules &amp; Primitives">
+    <g id="reg_3" data-kind="register">
+    <rect x="64" y="64" width="15" height="36" fill="#ccf59f" stroke="#2b5400" stroke-width="1.1"/>
+    <path d="M 66.5,100 L 71.5,93.5 L 76.5,100" fill="none" stroke="#2b5400" stroke-width="1.1"/>
+  </g>
+    <g id="box_4" data-kind="node">
+    <rect x="98" y="64" width="54" height="36" fill="#f7f3cc" stroke="#544300" stroke-width="1.15"/>
+  </g>
+    <text x="125" y="79.6" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">LfsrComb</text>
+  <text x="125" y="91.2" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">M → W</text>
+    <circle cx="172.0" cy="82.0" r="8.0" fill="#ffffff" stroke="#000000" stroke-width="1.00"/><line x1="167.0" y1="82.0" x2="177.0" y2="82.0" stroke="#000000" stroke-width="1.00"/><line x1="172.0" y1="77.0" x2="172.0" y2="87.0" stroke="#000000" stroke-width="1.00"/>
+    <g data-kind="register"><rect x="194.0" y="64.0" width="15.0" height="36.0" fill="#ccf59f" stroke="#2b5400" stroke-width="1.10" stroke-dasharray="3,2"/><path d="M 196.5,100.0 L 201.5,93.5 L 206.5,100.0" fill="none" stroke="#2b5400" stroke-width="1.10"/></g>
+    <g id="box_5" data-kind="node">
+    <rect x="258" y="58" width="62" height="48" fill="#f2f2f2" stroke="#5c5c5c" stroke-width="1.05" stroke-dasharray="3.5,2.2"/>
+  </g>
+    <text x="289" y="79.55" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10.2" fill="#000000" text-anchor="middle">Link / DUT</text>
+  <text x="289" y="91.38" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10.2" fill="#000000" text-anchor="middle">Queue</text>
+    <g id="reg_8" data-kind="register">
+    <rect x="370" y="64" width="15" height="36" fill="#ccf59f" stroke="#2b5400" stroke-width="1.1"/>
+    <path d="M 372.5,100 L 377.5,93.5 L 382.5,100" fill="none" stroke="#2b5400" stroke-width="1.1"/>
+  </g>
+    <g id="box_9" data-kind="node">
+    <rect x="402" y="48" width="48" height="28" fill="#f7f3cc" stroke="#544300" stroke-width="1.12"/>
+  </g>
+    <text x="426" y="59.84" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">Self-Sync</text>
+  <text x="426" y="70.28" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">LfsrComb</text>
+    <g id="box_10" data-kind="node">
+    <rect x="472" y="48" width="52" height="28" fill="#e8f6ff" stroke="#004455" stroke-width="1.12"/>
+  </g>
+    <text x="498" y="59.84" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">Lock FSM</text>
+  <text x="498" y="70.28" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">Hyst.</text>
+    <circle cx="426.0" cy="96.0" r="7.5" fill="#ffffff" stroke="#000000" stroke-width="1.00"/><line x1="421.4" y1="96.0" x2="430.6" y2="96.0" stroke="#000000" stroke-width="1.00"/><line x1="426.0" y1="91.3" x2="426.0" y2="100.7" stroke="#000000" stroke-width="1.00"/>
+    <g id="box_11" data-kind="node">
+    <rect x="472" y="82" width="52" height="28" fill="#ecffd7" stroke="#2b5400" stroke-width="1.12"/>
+  </g>
+    <text x="498" y="93.84" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">Popcnt</text>
+  <text x="498" y="104.28" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">Sat. Cnt</text>
+  </g>
+  <g id="layer-annotations" inkscape:groupmode="layer" inkscape:label="Labels &amp; Annotations">
+    <text x="48" y="138.02" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="start">PGStreamRTL (SendIfcRTL)</text>
+    <text x="54" y="40.58" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="11" fill="#000000" text-anchor="start" font-weight="bold">PatternGenerator</text>
+    <text x="71.5" y="110.68" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.2" fill="#000000" text-anchor="middle">state_r</text>
+    <text x="201.5" y="110.68" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.2" fill="#000000" text-anchor="middle">opt</text>
+    <line x1="19.5" y1="86.5" x2="26.5" y2="77.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="23" y="75.73" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="middle">M</text>
+    <text x="8" y="96.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="start">seed</text>
+    <text x="80" y="10.73" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="middle">en</text>
+    <text x="118" y="10.73" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="middle">load</text>
+    <text x="172" y="10.73" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="middle">err_inj</text>
+    <text x="358" y="138.02" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="start">PVStreamRTL (RecvIfcRTL)</text>
+    <text x="364" y="40.58" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="11" fill="#000000" text-anchor="start" font-weight="bold">PatternVerifier</text>
+    <text x="377.5" y="110.68" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.2" fill="#000000" text-anchor="middle">in_r</text>
+    <line x1="238.5" y1="86.5" x2="245.5" y2="77.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="242" y="75.56" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">W</text>
+    <text x="242" y="97.06" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">val/rdy</text>
+    <line x1="332.5" y1="86.5" x2="339.5" y2="77.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="336" y="75.56" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">W</text>
+    <text x="336" y="97.06" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">val/rdy</text>
+    <text x="386" y="10.73" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="middle">en</text>
+    <text x="424" y="10.73" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="middle">hold</text>
+    <text x="464" y="10.73" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="middle">clear</text>
+    <text x="508" y="10.73" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="middle">relock</text>
+    <text x="572" y="60.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="start">locked</text>
+    <text x="572" y="70.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="start">error</text>
+    <line x1="550.5" y1="100.5" x2="557.5" y2="91.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="554" y="89.73" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="middle">C</text>
+    <text x="572" y="99.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="start">err_cnt</text>
+    <line x1="550.5" y1="122.5" x2="557.5" y2="113.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="554" y="111.73" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="middle">W</text>
+    <text x="572" y="121.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="start">err_vec</text>
+  </g>
 </svg>

@@ -1,278 +1,199 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 1010 600" width="1010" height="600">
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+     viewBox="-1 -8 605 323" width="605" height="323" role="img">
+  <title>PatternVerifier Microarchitecture</title>
+  <desc>Batten-style Control Unit (3-state hysteresis FSM) and Datapath (self-synchronizing LFSR, lockup guard, popcount, saturating error counter).</desc>
+  <sodipodi:namedview pagecolor="#ffffff" bordercolor="#666666" inkscape:document-units="px" showgrid="true">
+    <inkscape:grid type="xygrid" spacingx="10" spacingy="10" empspacing="5" snapvisiblegridlinesonly="true"/>
+  </sodipodi:namedview>
   <defs>
-    <marker id="arr-blk" viewBox="0 0 10 10" refX="8.5" refY="5"
-            markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#111111"/>
-    </marker>
-    <marker id="arr-blu" viewBox="0 0 10 10" refX="8.5" refY="5"
-            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#2563ab"/>
-    </marker>
-    <style>
-      .bg       { fill: #ffffff; }
-      .title    { font-family: Georgia, "Times New Roman", serif; font-size: 16.5px; font-weight: bold; fill: #111111; }
-      .sec      { font-family: Georgia, "Times New Roman", serif; font-size: 13px; font-weight: bold; fill: #111111; }
-      .lbl      { font-family: Georgia, "Times New Roman", serif; font-size: 11.5px; fill: #111111; }
-      .lbl-sm   { font-family: Georgia, "Times New Roman", serif; font-size: 10px; fill: #333333; }
-      .sig      { font-family: "SFMono-Regular", Menlo, Consolas, "Courier New", monospace; font-size: 10px; fill: #111111; }
-      .ctrl     { font-family: "SFMono-Regular", Menlo, Consolas, "Courier New", monospace; font-size: 10px; fill: #2563ab; }
-      .box-mod  { fill: #ffffff; stroke: #111111; stroke-width: 2; }
-      .box-unit { fill: #ffffff; stroke: #111111; stroke-width: 2; }
-      .box-comb { fill: #ffffff; stroke: #111111; stroke-width: 1.8; }
-      .box-reg  { fill: #c5dca0; stroke: #2d5a1b; stroke-width: 1.8; }
-      .fsm-st   { fill: #f4f8fd; stroke: #111111; stroke-width: 2; }
-      .fsm-lk   { fill: #e8f5e0; stroke: #2d5a1b; stroke-width: 2; }
-      .bus      { fill: none; stroke: #111111; stroke-width: 2.2; }
-      .wire-c   { fill: none; stroke: #2563ab; stroke-width: 1.5; }
-      .fsm-arr  { fill: none; stroke: #111111; stroke-width: 1.6; }
-      .clk-tri  { fill: #ffffff; stroke: #2d5a1b; stroke-width: 1.5; }
-      .dot      { fill: #111111; }
-    </style>
+    <marker id="arrow_000000_xs" viewBox="0 0 5.6 3.5" markerWidth="5.6" markerHeight="3.5" refX="5.4" refY="1.75" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M 0,0 L 5.6,1.75 L 0,3.5 L 1.34,1.75 Z" fill="#000000"/>
+  </marker>
+    <marker id="arrow_4588d6_sm" viewBox="0 0 6.8 4.1" markerWidth="6.8" markerHeight="4.1" refX="6.6" refY="2.05" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M 0,0 L 6.8,2.05 L 0,4.1 L 1.63,2.05 Z" fill="#4588d6"/>
+  </marker>
+    <marker id="arrow_000000_md" viewBox="0 0 8 4.8" markerWidth="8" markerHeight="4.8" refX="7.8" refY="2.4" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M 0,0 L 8,2.4 L 0,4.8 L 1.92,2.4 Z" fill="#000000"/>
+  </marker>
   </defs>
-
-  <rect class="bg" x="0" y="0" width="1010" height="600"/>
-
-  <!-- Header -->
-  <text class="title" x="505" y="26" text-anchor="middle">
-    PatternVerifier Microarchitecture: Control Unit (Hysteresis FSM) &amp; Datapath
-  </text>
-
-  <!-- Outer Module Container -->
-  <rect class="box-mod" x="52" y="68" width="836" height="490"/>
-
-  <!-- External Control Inputs entering top cleanly below title -->
-  <line class="wire-c" x1="154" y1="56" x2="154" y2="80" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="154" y="51" text-anchor="middle">en</text>
-
-  <line class="wire-c" x1="216" y1="56" x2="216" y2="80" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="216" y="51" text-anchor="middle">hold</text>
-
-  <line class="wire-c" x1="282" y1="56" x2="282" y2="80" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="282" y="51" text-anchor="middle">clear</text>
-
-  <line class="wire-c" x1="368" y1="56" x2="368" y2="80" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="368" y="51" text-anchor="middle">force_relock</text>
-
-  <!-- =================================================================== -->
-  <!-- TOP: CONTROL UNIT (Batten Classic Top-Stack)                        -->
-  <!-- =================================================================== -->
-  <rect class="box-unit" x="68" y="82" width="804" height="162"/>
-  <text class="sec" x="82" y="102">Control Unit</text>
-
-  <!-- 3-State FSM Diagram inside Control Unit -->
-  <ellipse class="fsm-st" cx="148" cy="164" rx="44" ry="26"/>
-  <text class="sig" x="148" y="167" text-anchor="middle" font-weight="bold">IDLE</text>
-
-  <ellipse class="fsm-st" cx="322" cy="164" rx="46" ry="26"/>
-  <text class="sig" x="322" y="167" text-anchor="middle" font-weight="bold">LOCK</text>
-
-  <ellipse class="fsm-lk" cx="530" cy="164" rx="64" ry="28"/>
-  <text class="sig" x="530" y="161" text-anchor="middle" font-weight="bold">ERROR_COUNT</text>
-  <text class="lbl-sm" x="530" y="176" text-anchor="middle" fill="#2d5a1b">(locked = 1)</text>
-
-  <!-- IDLE -> LOCK -->
-  <path class="fsm-arr" d="M 190 154 Q 234 140 276 154" marker-end="url(#arr-blk)"/>
-  <text class="ctrl" x="234" y="140" text-anchor="middle">en</text>
-
-  <!-- LOCK -> IDLE -->
-  <path class="fsm-arr" d="M 276 176 Q 234 190 190 176" marker-end="url(#arr-blk)"/>
-  <text class="ctrl" x="234" y="198" text-anchor="middle">~en</text>
-
-  <!-- LOCK -> ERROR_COUNT -->
-  <path class="fsm-arr" d="M 366 150 Q 416 128 468 150" marker-end="url(#arr-blk)"/>
-  <text class="ctrl" x="417" y="123" text-anchor="middle">valid_match &amp;</text>
-  <text class="ctrl" x="417" y="135" text-anchor="middle">match_cnt==L-1</text>
-
-  <!-- ERROR_COUNT -> LOCK -->
-  <path class="fsm-arr" d="M 468 178 Q 417 202 366 178" marker-end="url(#arr-blk)"/>
-  <text class="ctrl" x="417" y="211" text-anchor="middle">(~matched &amp; streak==U-1)</text>
-  <text class="ctrl" x="417" y="223" text-anchor="middle">| force_relock</text>
-
-  <!-- ERROR_COUNT -> IDLE (~en) -->
-  <path class="fsm-arr" d="M 530 136 C 530 98 148 98 148 136" marker-end="url(#arr-blk)"/>
-  <text class="ctrl" x="339" y="103" text-anchor="middle">~en (from any state)</text>
-
-  <!-- Control-unit green counter registers -->
-  <rect class="box-reg" x="636" y="98" width="98" height="38"/>
-  <polygon class="clk-tri" points="636,123 644,117 636,111"/>
-  <text class="sig" x="689" y="114" text-anchor="middle">fill_count_r</text>
-  <text class="lbl-sm" x="689" y="128" text-anchor="middle">⌈M/W⌉ fill</text>
-
-  <rect class="box-reg" x="636" y="144" width="98" height="38"/>
-  <polygon class="clk-tri" points="636,169 644,163 636,157"/>
-  <text class="sig" x="689" y="160" text-anchor="middle">match_count_r</text>
-  <text class="lbl-sm" x="689" y="174" text-anchor="middle">L = lock_cycles</text>
-
-  <rect class="box-reg" x="636" y="190" width="98" height="38"/>
-  <polygon class="clk-tri" points="636,215 644,209 636,203"/>
-  <text class="sig" x="689" y="206" text-anchor="middle">err_streak_r</text>
-  <text class="lbl-sm" x="689" y="220" text-anchor="middle">U = unlock_thr</text>
-
-  <!-- Control Decode & Status Outputs -->
-  <rect class="box-comb" x="754" y="124" width="96" height="66"/>
-  <text class="lbl" x="802" y="148" text-anchor="middle" font-weight="bold">Control</text>
-  <text class="lbl" x="802" y="163" text-anchor="middle" font-weight="bold">Decode</text>
-  <text class="lbl-sm" x="802" y="179" text-anchor="middle">fsm_r → ctrl</text>
-
-  <line class="wire-c" x1="850" y1="142" x2="906" y2="142" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="912" y="146">locked</text>
-
-  <line class="wire-c" x1="850" y1="174" x2="906" y2="174" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="912" y="178">error</text>
-
-  <!-- =================================================================== -->
-  <!-- MIDDLE BOUNDARY: Cleanly Spaced Control ↓ & Status ↑ Signals        -->
-  <!-- =================================================================== -->
-  <line class="wire-c" x1="118" y1="244" x2="118" y2="286" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="124" y="269" text-anchor="start">~hold</text>
-
-  <line class="wire-c" x1="368" y1="244" x2="368" y2="286" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="374" y="269" text-anchor="start">sel_free_run</text>
-
-  <line class="wire-c" x1="510" y1="288" x2="510" y2="246" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="516" y="269" text-anchor="start">nonzero_state</text>
-
-  <line class="wire-c" x1="696" y1="288" x2="696" y2="246" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="690" y="269" text-anchor="end">matched</text>
-
-  <line class="wire-c" x1="772" y1="244" x2="772" y2="286" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="766" y="269" text-anchor="end">count_en</text>
-
-  <line class="wire-c" x1="826" y1="244" x2="826" y2="286" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="832" y="269" text-anchor="start">clear</text>
-
-  <!-- =================================================================== -->
-  <!-- BOTTOM: DATAPATH                                                    -->
-  <!-- =================================================================== -->
-  <rect class="box-unit" x="68" y="288" width="804" height="256"/>
-  <text class="sec" x="82" y="308">Datapath</text>
-
-  <!-- Input in_[W] -> in_r -->
-  <line class="bus" x1="12" y1="402" x2="90" y2="402" marker-end="url(#arr-blk)"/>
-  <line x1="30" y1="408" x2="38" y2="396" stroke="#111111" stroke-width="1.6"/>
-  <text class="sig" x="30" y="390" text-anchor="middle">in_[W]</text>
-
-  <rect class="box-reg" x="92" y="368" width="52" height="68"/>
-  <polygon class="clk-tri" points="111,436 118,424 125,436"/>
-  <text class="sig" x="118" y="397" text-anchor="middle" font-weight="bold">in_r</text>
-  <text class="lbl-sm" x="118" y="413" text-anchor="middle">W-bit</text>
-
-  <!-- Branch dot after in_r -->
-  <line class="bus" x1="144" y1="402" x2="164" y2="402"/>
-  <circle class="dot" cx="164" cy="402" r="3.5"/>
-
-  <!-- === UPPER DATAPATH BRANCH: Lock Sync + LFSR === -->
-  <path class="bus" d="M 164 402 L 164 362 L 182 362" marker-end="url(#arr-blk)"/>
-
-  <rect class="box-comb" x="184" y="330" width="134" height="64"/>
-  <text class="lbl" x="251" y="349" text-anchor="middle" font-weight="bold">Sync State Builder</text>
-  <text class="lbl-sm" x="251" y="364" text-anchor="middle">± invert · bit-order</text>
-  <text class="lbl-sm" x="251" y="378" text-anchor="middle">W&lt;M: shift into state</text>
-  <text class="lbl-sm" x="251" y="390" text-anchor="middle">W≥M: slice [0:M]</text>
-
-  <!-- state_lock_next -> Mux input 0 -->
-  <line class="bus" x1="318" y1="362" x2="352" y2="362" marker-end="url(#arr-blk)"/>
-  <circle class="dot" cx="334" cy="362" r="3.2"/>
-
-  <!-- 2:1 Mux -->
-  <polygon class="box-comb" points="354,336 384,350 384,404 354,418"/>
-  <text class="sig" x="364" y="364" text-anchor="middle">0</text>
-  <text class="sig" x="364" y="398" text-anchor="middle">1</text>
-
-  <!-- Mux -> lfsr_state_r (green M-bit FF) -->
-  <line class="bus" x1="384" y1="377" x2="414" y2="377" marker-end="url(#arr-blk)"/>
-
-  <rect class="box-reg" x="416" y="340" width="76" height="74"/>
-  <polygon class="clk-tri" points="447,414 454,402 461,414"/>
-  <text class="sig" x="454" y="364" text-anchor="middle" font-weight="bold">lfsr_</text>
-  <text class="sig" x="454" y="377" text-anchor="middle" font-weight="bold">state_r</text>
-  <text class="lbl-sm" x="454" y="392" text-anchor="middle">M-bit</text>
-
-  <!-- != 0 Lockup Guard -->
-  <rect class="box-comb" x="474" y="300" width="72" height="28"/>
-  <text class="sig" x="510" y="318" text-anchor="middle">≠ 0 Guard</text>
-  <path class="wire-c" d="M 334 362 L 334 314 L 472 314" marker-end="url(#arr-blu)"/>
-  <circle class="dot" cx="510" cy="377" r="3.2"/>
-  <path class="wire-c" d="M 510 377 L 510 330" marker-end="url(#arr-blu)"/>
-  <line class="wire-c" x1="510" y1="300" x2="510" y2="288"/>
-
-  <!-- lfsr_state_r -> LfsrComb -->
-  <line class="bus" x1="492" y1="377" x2="538" y2="377" marker-end="url(#arr-blk)"/>
-  <line x1="520" y1="383" x2="528" y2="371" stroke="#111111" stroke-width="1.5"/>
-  <text class="sig" x="524" y="367" text-anchor="middle">M</text>
-
-  <rect class="box-comb" x="540" y="340" width="106" height="74"/>
-  <text class="sec" x="593" y="364" text-anchor="middle">LfsrComb</text>
-  <text class="lbl-sm" x="593" y="380" text-anchor="middle">M → M, W</text>
-  <text class="lbl-sm" x="593" y="395" text-anchor="middle">(± invert)</text>
-
-  <!-- Free-running state_next feedback loop -> Mux input 1 -->
-  <path class="bus" d="M 578 414 L 578 432 L 334 432 L 334 398 L 352 398" marker-end="url(#arr-blk)"/>
-  <text class="sig" x="456" y="427" text-anchor="middle">free-running state_next[M]</text>
-
-  <!-- === LOWER DATAPATH BRANCH: Compare, Popcount, Saturating Counter === -->
-  <path class="bus" d="M 164 402 L 164 490 L 576 490" marker-end="url(#arr-blk)"/>
-  <line x1="234" y1="496" x2="242" y2="484" stroke="#111111" stroke-width="1.6"/>
-  <text class="sig" x="238" y="480" text-anchor="middle">in_r[W]</text>
-
-  <!-- LfsrComb out[W] -> XOR compare -->
-  <path class="bus" d="M 616 414 L 616 454 L 595 454 L 595 472" marker-end="url(#arr-blk)"/>
-  <text class="sig" x="620" y="446" text-anchor="start">expected[W]</text>
-
-  <circle class="box-comb" cx="595" cy="490" r="15"/>
-  <line x1="585" y1="490" x2="605" y2="490" stroke="#111111" stroke-width="1.8"/>
-  <line x1="595" y1="480" x2="595" y2="500" stroke="#111111" stroke-width="1.8"/>
-
-  <!-- mismatch_vec branches to (1) ==0, (2) Popcount, (3) error_vec -->
-  <line class="bus" x1="610" y1="490" x2="656" y2="490" marker-end="url(#arr-blk)"/>
-  <circle class="dot" cx="634" cy="490" r="3.5"/>
-
-  <!-- ==0 comparator feeding matched ↑ cleanly straight up at x=696 -->
-  <rect class="box-comb" x="674" y="388" width="44" height="28"/>
-  <text class="sig" x="696" y="406" text-anchor="middle">== 0</text>
-  <path class="bus" d="M 634 490 L 634 462 L 696 462 L 696 418" marker-end="url(#arr-blk)"/>
-  <line class="wire-c" x1="696" y1="388" x2="696" y2="288"/>
-
-  <!-- Popcount -->
-  <rect class="box-comb" x="658" y="466" width="76" height="48"/>
-  <text class="lbl" x="696" y="487" text-anchor="middle" font-weight="bold">Popcount</text>
-  <text class="lbl-sm" x="696" y="502" text-anchor="middle">Σ err bits</text>
-
-  <!-- Saturating Adder + error_count / error_overflow register -->
-  <line class="bus" x1="734" y1="490" x2="754" y2="490" marker-end="url(#arr-blk)"/>
-
-  <rect class="box-reg" x="756" y="454" width="98" height="70"/>
-  <polygon class="clk-tri" points="798,524 805,512 812,524"/>
-  <text class="lbl" x="805" y="473" text-anchor="middle" font-weight="bold">Sat. Adder</text>
-  <text class="sig" x="805" y="488" text-anchor="middle">error_count</text>
-  <text class="lbl-sm" x="805" y="503" text-anchor="middle">C-bit + ovf</text>
-
-  <!-- error_vec output exiting right -->
-  <path class="bus" d="M 634 490 L 634 534 L 906 534" marker-end="url(#arr-blk)"/>
-  <text class="sig" x="912" y="538">error_vec[W]</text>
-
-  <!-- error_count & error_overflow outputs exiting right -->
-  <line class="bus" x1="854" y1="478" x2="906" y2="478" marker-end="url(#arr-blk)"/>
-  <text class="sig" x="912" y="482">error_count[C]</text>
-
-  <line class="wire-c" x1="854" y1="504" x2="906" y2="504" marker-end="url(#arr-blu)"/>
-  <text class="ctrl" x="912" y="508">error_overflow</text>
-
-  <!-- =================================================================== -->
-  <!-- Visual Key / Legend                                                 -->
-  <!-- =================================================================== -->
-  <rect class="box-reg" x="128" y="570" width="22" height="18"/>
-  <polygon class="clk-tri" points="135,588 139,581 143,588"/>
-  <text class="lbl-sm" x="158" y="583">State / Counter FF</text>
-
-  <rect class="box-comb" x="290" y="570" width="22" height="18"/>
-  <text class="lbl-sm" x="320" y="583">Combinational Logic</text>
-
-  <line class="bus" x1="462" y1="579" x2="494" y2="579" marker-end="url(#arr-blk)"/>
-  <text class="lbl-sm" x="502" y="583">Datapath Bus (M / W / C)</text>
-
-  <line class="wire-c" x1="674" y1="579" x2="706" y2="579" marker-end="url(#arr-blu)"/>
-  <text class="lbl-sm" x="714" y="583" fill="#2563ab">Control / Status Signal</text>
+  <rect id="canvas-bg" x="-1" y="-8" width="605" height="323" fill="#ffffff" stroke="none"/>
+  <g id="layer-containers" inkscape:groupmode="layer" inkscape:label="Containers &amp; Frames">
+    <g id="cont_1" data-kind="container">
+    <rect x="38" y="19" width="492" height="105" fill="#ffffff" stroke="#004455" stroke-width="1.35"/>
+  </g>
+    <g id="cont_9" data-kind="container">
+    <rect x="38" y="148" width="492" height="162" fill="#ffffff" stroke="#000000" stroke-width="1.35"/>
+  </g>
+  </g>
+  <g id="layer-wires" inkscape:groupmode="layer" inkscape:label="Wires &amp; Buses">
+    <path d="M 103.47,65.13 Q 130.00,53.00 156.53,65.13" fill="none" stroke="#000000" stroke-width="1.00" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 156.53,80.87 Q 130.00,93.00 103.47,80.87" fill="none" stroke="#000000" stroke-width="1.00" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 195.47,65.13 Q 230.00,51.00 264.53,65.13" fill="none" stroke="#000000" stroke-width="1.00" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 264.53,80.87 Q 230.00,95.00 195.47,80.87" fill="none" stroke="#000000" stroke-width="1.00" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 277.51,53.03 Q 184.00,25.00 90.49,53.03" fill="none" stroke="#000000" stroke-width="1.00" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 414,37 L 428,37 L 428,55 L 454,55" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 414,63 L 454,63" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 414,89 L 428,89 L 428,71 L 454,71" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 298.85,87.85 L 318,87.85 L 318,116 L 438,116 L 438,79 L 454,79" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 100,7 L 100,19" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 146,7 L 146,19" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 196,7 L 196,19" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 258,7 L 258,19" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 512,59 L 558,59" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 512,75 L 558,75" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 6,222 L 54,222" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 70,222 L 84,222" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter"/>
+    <circle cx="84" cy="222" r="2" fill="#000000"/>
+    <path d="M 84,222 L 84,194 L 98,194" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 84,222 L 84,264 L 318.5,264" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 168,194 L 190,194" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <circle cx="178" cy="194" r="2" fill="#000000"/>
+    <path d="M 178,194 L 178,164 L 251.5,164" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 205,200 L 224,200" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 240,200 L 296,200" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <circle cx="264" cy="200" r="2" fill="#000000"/>
+    <path d="M 264,200 L 264,172" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 313,221 L 313,236 L 178,236 L 178,206 L 190,206" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 327,221 L 327,255.5" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 335.5,264 L 382,264" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <circle cx="368" cy="264" r="2" fill="#000000"/>
+    <path d="M 368,264 L 368,200 L 382,200" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_000000_xs)"/>
+    <path d="M 368,264 L 368,302 L 558,302" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 430,264 L 438,264 L 438,275.2 L 446,275.2" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 472,264 L 490,264" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 506,264 L 558,264" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <circle cx="518" cy="264" r="2" fill="#000000"/>
+    <path d="M 518,264 L 518,219 L 438,219 L 438,252.8 L 446,252.8" fill="none" stroke="#000000" stroke-width="1.02" stroke-linejoin="miter" marker-end="url(#arrow_000000_md)"/>
+    <path d="M 506,282 L 558,282" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 62,124 L 62,148" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 197.5,124 L 197.5,148" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 264,156 L 264,124" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 398,191 L 398,124" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 458,124 L 458,148" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+    <path d="M 502,124 L 502,148" fill="none" stroke="#4588d6" stroke-width="1" stroke-linejoin="miter" marker-end="url(#arrow_4588d6_sm)"/>
+  </g>
+  <g id="layer-blocks" inkscape:groupmode="layer" inkscape:label="Modules &amp; Primitives">
+    <g id="state_2" data-kind="state">
+    <circle cx="84" cy="73" r="21" fill="#ffffff" stroke="#000000" stroke-width="1.08"/>
+  </g>
+    <text x="84" y="76.4" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">IDLE</text>
+    <g id="state_3" data-kind="state">
+    <circle cx="176" cy="73" r="21" fill="#e8f6ff" stroke="#004455" stroke-width="1.18"/>
+  </g>
+    <text x="176" y="76.4" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">LOCK</text>
+    <g id="state_4" data-kind="state">
+    <circle cx="284" cy="73" r="21" fill="#ecffd7" stroke="#2b5400" stroke-width="1.18"/>
+  </g>
+    <text x="284" y="70.5" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">ERR</text>
+  <text x="284" y="82.3" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">CNT</text>
+    <g id="box_5" data-kind="node">
+    <rect x="336" y="26" width="78" height="22" fill="#ecffd7" stroke="#2b5400" stroke-width="1.15"/>
+  </g>
+    <text x="375" y="40.33" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.8" fill="#000000" text-anchor="middle">fill_cnt ⌈M/W⌉</text>
+    <g id="box_6" data-kind="node">
+    <rect x="336" y="52" width="78" height="22" fill="#ecffd7" stroke="#2b5400" stroke-width="1.15"/>
+  </g>
+    <text x="375" y="66.33" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.8" fill="#000000" text-anchor="middle">match_cnt (L)</text>
+    <g id="box_7" data-kind="node">
+    <rect x="336" y="78" width="78" height="22" fill="#ecffd7" stroke="#2b5400" stroke-width="1.15"/>
+  </g>
+    <text x="375" y="92.33" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.8" fill="#000000" text-anchor="middle">err_streak (U)</text>
+    <g id="box_8" data-kind="node">
+    <rect x="454" y="47" width="58" height="40" fill="#e8f6ff" stroke="#004455" stroke-width="1.18"/>
+  </g>
+    <text x="483" y="64.48" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10.5" fill="#000000" text-anchor="middle">Control</text>
+  <text x="483" y="76.66" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10.5" fill="#000000" text-anchor="middle">Decode</text>
+    <g id="reg_10" data-kind="register">
+    <rect x="54" y="201" width="16" height="42" fill="#ccf59f" stroke="#2b5400" stroke-width="1.18"/>
+    <path d="M 57,243 L 62,236.5 L 67,243" fill="none" stroke="#2b5400" stroke-width="1.18"/>
+  </g>
+    <g id="mux_11" data-kind="mux">
+    <polygon points="190,182 205,189 205,211 190,218" fill="#ffffff" stroke="#000000" stroke-width="1.05" stroke-linejoin="miter"/>
+  </g>
+    <g id="box_12" data-kind="node">
+    <rect x="98" y="179" width="70" height="30" fill="#f7f3cc" stroke="#544300" stroke-width="1.18"/>
+  </g>
+    <text x="133" y="191.6" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">Sync Build</text>
+  <text x="133" y="203.2" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">±inv / shift</text>
+    <g id="reg_13" data-kind="register">
+    <rect x="224" y="179" width="16" height="42" fill="#ccf59f" stroke="#2b5400" stroke-width="1.18"/>
+    <path d="M 227,221 L 232,214.5 L 237,221" fill="none" stroke="#2b5400" stroke-width="1.18"/>
+  </g>
+    <g id="box_14" data-kind="node">
+    <rect x="251.5" y="156" width="25" height="16" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+  </g>
+    <text x="264" y="167.33" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.8" fill="#000000" text-anchor="middle">≠ 0</text>
+    <g id="box_15" data-kind="node">
+    <rect x="296" y="179" width="62" height="42" fill="#f7f3cc" stroke="#544300" stroke-width="1.2"/>
+  </g>
+    <text x="327" y="197.48" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10.5" fill="#000000" text-anchor="middle">LfsrComb</text>
+  <text x="327" y="209.66" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10.5" fill="#000000" text-anchor="middle">M → W</text>
+    <circle cx="327.0" cy="264.0" r="8.5" fill="#ffffff" stroke="#000000" stroke-width="1.05"/><line x1="321.7" y1="264.0" x2="332.3" y2="264.0" stroke="#000000" stroke-width="1.05"/><line x1="327.0" y1="258.7" x2="327.0" y2="269.3" stroke="#000000" stroke-width="1.05"/>
+    <g id="box_16" data-kind="node">
+    <rect x="382" y="191" width="32" height="18" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+  </g>
+    <text x="398" y="203.33" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.8" fill="#000000" text-anchor="middle">= 0</text>
+    <g id="box_17" data-kind="node">
+    <rect x="382" y="248" width="48" height="32" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+  </g>
+    <text x="406" y="261.6" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">Popcnt</text>
+  <text x="406" y="273.2" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">Σ bits</text>
+    <g id="alu_18" data-kind="alu">
+    <polygon points="446,244 472,251.2 472,276.8 446,284 446,269.6 452.24,264 446,258.4" fill="#ffffff" stroke="#000000" stroke-width="1.05" stroke-linejoin="miter"/>
+  </g>
+    <text x="461.08" y="268.25" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="12.5" fill="#000000" text-anchor="middle">+</text>
+    <g id="reg_19" data-kind="register">
+    <rect x="490" y="243" width="16" height="42" fill="#ccf59f" stroke="#2b5400" stroke-width="1.18"/>
+    <path d="M 493,285 L 498,278.5 L 503,285" fill="none" stroke="#2b5400" stroke-width="1.18"/>
+  </g>
+  </g>
+  <g id="layer-annotations" inkscape:groupmode="layer" inkscape:label="Labels &amp; Annotations">
+    <text x="44" y="31.97" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="11.5" fill="#000000" text-anchor="start" font-weight="bold">Control Unit</text>
+    <text x="130" y="57.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="middle">en</text>
+    <text x="130" y="97.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="middle">~en</text>
+    <text x="230" y="56.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="middle">valid &amp; L</text>
+    <text x="230" y="98.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="middle">~m &amp; U | relock</text>
+    <text x="184" y="37.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="middle">~en</text>
+    <text x="376" y="111.63" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.2" fill="#000000" text-anchor="middle">fsm_r</text>
+    <text x="100" y="5.9" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#4588d6" text-anchor="middle">en</text>
+    <text x="146" y="5.9" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#4588d6" text-anchor="middle">hold</text>
+    <text x="196" y="5.9" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#4588d6" text-anchor="middle">clear</text>
+    <text x="258" y="5.9" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#4588d6" text-anchor="middle">force_relock</text>
+    <text x="562" y="62.4" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#4588d6" text-anchor="start">locked</text>
+    <text x="562" y="78.4" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#4588d6" text-anchor="start">error</text>
+    <text x="44" y="160.97" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="11.5" fill="#000000" text-anchor="start" font-weight="bold">Datapath</text>
+    <text x="62" y="195.3" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">in_r</text>
+    <text x="194.4" y="196.89" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="8.5" fill="#000000" text-anchor="middle">0</text>
+    <text x="194.4" y="208.89" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="8.5" fill="#000000" text-anchor="middle">1</text>
+    <text x="232" y="173.3" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">lfsr_r</text>
+    <text x="459" y="293.56" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9" fill="#000000" text-anchor="middle">sat</text>
+    <text x="498" y="237.3" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">err_cnt</text>
+    <line x1="18.5" y1="226.5" x2="25.5" y2="217.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="22" y="215.9" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">W</text>
+    <text x="6" y="236.9" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="start">in_</text>
+    <line x1="148.5" y1="268.5" x2="155.5" y2="259.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="152" y="257.9" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">W</text>
+    <line x1="279.5" y1="204.5" x2="286.5" y2="195.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="283" y="193.9" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">M</text>
+    <text x="242" y="248.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="middle">state_next</text>
+    <line x1="323.5" y1="246.5" x2="330.5" y2="237.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="319.5" y="245.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="end">W</text>
+    <text x="350" y="245.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#000000" text-anchor="middle">expected</text>
+    <line x1="540.5" y1="306.5" x2="547.5" y2="297.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="544" y="295.9" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">W</text>
+    <text x="562" y="305.4" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="start">err_vec</text>
+    <line x1="540.5" y1="268.5" x2="547.5" y2="259.5" stroke="#000000" stroke-width="0.95"/>
+    <text x="544" y="257.9" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="middle">C</text>
+    <text x="562" y="267.4" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#000000" text-anchor="start">err_cnt</text>
+    <text x="562" y="285.4" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="10" fill="#4588d6" text-anchor="start">overflow</text>
+    <text x="66" y="139.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="start">~hold</text>
+    <text x="201.5" y="139.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="start">sel_run</text>
+    <text x="268" y="139.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="start">nonzero</text>
+    <text x="402" y="139.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="start">matched</text>
+    <text x="462" y="139.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="start">cnt_en</text>
+    <text x="506" y="139.23" font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-size="9.5" fill="#4588d6" text-anchor="start">clear</text>
+  </g>
 </svg>

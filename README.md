@@ -12,7 +12,7 @@ translation and Verilator co-simulation out of the box.
 
 <p align="center">
   <img src="docs/figs/prbs-system-overview.svg"
-       alt="pymtl3-prbs End-to-End Architecture" width="100%"/>
+       alt="pymtl3-prbs End-to-End Architecture" width="96%"/>
 </p>
 
 ## Highlights
@@ -52,7 +52,7 @@ register (`out_r`) on the output boundary for high-frequency timing closure.
 
 <p align="center">
   <img src="docs/figs/pattern-generator-uarch.svg"
-       alt="PatternGenerator Microarchitecture" width="96%"/>
+       alt="PatternGenerator Microarchitecture" width="68%"/>
 </p>
 
 | Port           | Dir | Width | Description                                        |
@@ -87,7 +87,7 @@ seedless, self-synchronizing BER checking across arbitrary `(M, W)`:
 
 <p align="center">
   <img src="docs/figs/pattern-verifier-uarch.svg"
-       alt="PatternVerifier Microarchitecture" width="100%"/>
+       alt="PatternVerifier Microarchitecture" width="96%"/>
 </p>
 
 | Port             | Dir | Width | Description                                           |
