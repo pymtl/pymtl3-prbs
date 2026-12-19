@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pymtl3-prbs"
+version = "0.2.0"
+description = "PyMTL3 pseudorandom binary sequence (PRBS) generator and verifier IP library"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+  "pymtl3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+]
+
+[tool.setuptools.packages.find]
+include = ["pymtl3_prbs*"]

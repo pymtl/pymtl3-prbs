@@ -1,0 +1,21 @@
+# Python build / test caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.hypothesis/
+
+# PyMTL3 Verilog translation & Verilator import artifacts
+*.v
+*_v.py
+*_v.cpp
+*_pickled.cpp
+*.so
+*.dylib
+*.vcd
+obj_dir_*/
+pymtl_import_config_*.json
